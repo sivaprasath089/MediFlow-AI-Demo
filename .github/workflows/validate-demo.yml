@@ -1,0 +1,43 @@
+name: Validate MediFlow AI demo
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Extract and syntax-check inline JavaScript
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script>", html, re.I)
+          if not scripts:
+              raise SystemExit("No inline script found")
+          Path("/tmp/mediflow-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
+          print(f"Extracted {len(scripts)} inline script block(s)")
+          PY
+          node --check /tmp/mediflow-inline.js
+      - name: Check required demo modules and safety labels
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          required = ['id="arrival"', 'id="employees"', 'id="inventory"', 'id="ledger"', 'mediflow_demo_event_ledger_v1', 'Fictional demo data']
+          missing = [item for item in required if item not in html]
+          if missing:
+              raise SystemExit("Missing required demo content: " + ", ".join(missing))
+          print("Required modules and fictional-data label are present.")
+          PY
