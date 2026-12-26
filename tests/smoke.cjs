@@ -79,6 +79,7 @@ const assert = require("node:assert/strict");
       return item.central;
     });
     await page.locator("#stockRows").getByText("Expired · blocked").waitFor({ state: "visible" });
+    page.removeAllListeners("dialog");
     page.once("dialog", dialog => dialog.accept("STK-001"));
     await page.evaluate(() => transferStock());
     const afterBlockedTransfer = await page.evaluate(() => stockItems.find(x => x.id === "STK-001").central);
