@@ -12,6 +12,7 @@ A mobile-responsive, fictional-data prototype for the MediFlow AI hospital opera
 - **Appointments:** review and confirm demo bookings; create a demo appointment.
 - **Tasks & follow-ups:** add, approve, reject and complete demo workflow tasks.
 - **Arrival & companions:** record who accompanied a patient, their relationship, attending staff and current location/status.
+- **Patient care events:** add fictional triage, consultation, diagnostics, procedure, medication-administration, nursing/handover and discharge events to a patient timeline. Medication events require an order reference and an explicit administration status.
 - **Employees & shifts:** view a fictional employee directory and add demo staff entries.
 - **Inventory & supplies:** review central and department-level balances for medicines and consumables, add catalogue items, transfer stock and request emergency refills.
 - **Billing & payment integrity:** create itemised invoices from a fixed demo tariff catalogue, record partial payments, reject duplicate references and calculate balances. These are simulated local entries, not real payment processing.
