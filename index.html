@@ -263,7 +263,14 @@ td{border-color:rgba(255,255,255,.07)}
   </section>
  </div>
 </section>
-</div></main><div id="toasts" aria-live="polite"></div>
+</div></main>
+<div class="modal-backdrop" id="patientModal" role="dialog" aria-modal="true" aria-labelledby="patientModalTitle">
+ <div class="modal-card">
+  <div class="modal-head"><h2 id="patientModalTitle">Patient profile</h2><button type="button" class="modal-close" id="patientModalClose" aria-label="Close patient dialog">✕</button></div>
+  <div id="patientModalBody"></div>
+ </div>
+</div>
+<div id="toasts" aria-live="polite"></div>
 <script>
 const patients=[{id:"DEMO-P001",name:"Kavya Nair",phone:"9000000001",last:"24 Dec 2026",next:"Today · 3:30 PM"},{id:"DEMO-P002",name:"Rohan Iyer",phone:"9000000002",last:"22 Dec 2026",next:"Today · 4:00 PM"},{id:"DEMO-P003",name:"Nila Das",phone:"9000000003",last:"19 Dec 2026",next:"Not scheduled"},{id:"DEMO-P004",name:"Aditya Sen",phone:"9000000004",last:"18 Dec 2026",next:"Tomorrow · 10:00 AM"},{id:"DEMO-P005",name:"Tara Menon",phone:"9000000005",last:"12 Dec 2026",next:"Not scheduled"}];
 const appointments=[{name:"Kavya Nair",id:"DEMO-P001",doctor:"Dr. Kiran Dev",time:"3:30 PM",type:"Follow-up",status:"Confirmed"},{name:"Rohan Iyer",id:"DEMO-P002",doctor:"Dr. S. Priya",time:"4:00 PM",type:"Consultation",status:"Unconfirmed"},{name:"Nila Das",id:"DEMO-P003",doctor:"Dr. Kiran Dev",time:"4:15 PM",type:"Consultation",status:"Unconfirmed"},{name:"Aditya Sen",id:"DEMO-P004",doctor:"Dr. S. Priya",time:"4:30 PM",type:"Review",status:"Confirmed"},{name:"Tara Menon",id:"DEMO-P005",doctor:"Dr. Kiran Dev",time:"5:00 PM",type:"Follow-up",status:"Unconfirmed"},{name:"Mira Shah",id:"DEMO-P006",doctor:"Dr. S. Priya",time:"1:00 PM",type:"Consultation",status:"Completed"},{name:"Dev Anand",id:"DEMO-P007",doctor:"Dr. Kiran Dev",time:"1:30 PM",type:"Review",status:"Completed"}];
