@@ -7,8 +7,10 @@ const assert = require("node:assert/strict");
   try {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
     const page = await context.newPage();
-    page.on("pageerror", error => errors.push(error.message));
+    page.on("pageerror", error => errors.push("pageerror: "+error.message));
+    page.on("console", message => { if (message.type() === "error") errors.push("console: "+message.text()); });
     await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+    await page.waitForTimeout(300);
 
     const expected = [
       ["#patientRows tr", 5, "patient records"],
@@ -21,7 +23,7 @@ const assert = require("node:assert/strict");
     ];
     for (const [selector, minimum, label] of expected) {
       const count = await page.locator(selector).count();
-      assert.ok(count >= minimum, `Expected at least ${minimum} ${label}; received ${count}`);
+      assert.ok(count >= minimum, `Expected at least ${minimum} ${label}; received ${count}. Runtime diagnostics: ${errors.join(" | ") || "none captured"}`);
     }
 
     for (const view of ["overview","patients","journey","appointments","tasks","billing","arrival","employees","inventory","ledger","reviews"]) {
