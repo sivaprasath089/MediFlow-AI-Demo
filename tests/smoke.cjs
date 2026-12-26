@@ -41,7 +41,7 @@ const assert = require("node:assert/strict");
     const journeyOptions = await page.locator("#journeyPatient option").evaluateAll(options => options.map(option => option.value));
     assert.ok(journeyOptions.includes(createdPatientId), `new patient ${createdPatientId} should appear in journey selector; options: ${journeyOptions.join(", ")}`);
     page.once("dialog", dialog => dialog.accept());
-    await page.locator('[data-pdel="DEMO-P006"]').click();
+    await page.locator(`[data-pdel="${createdPatientId}"]`).click();
     assert.equal(await page.locator("#patientRows tr").count(), 5, "test patient should be removable");
 
     await page.locator('[data-view="reviews"]').click();
