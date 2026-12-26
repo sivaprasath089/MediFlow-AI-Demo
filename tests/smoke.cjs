@@ -55,6 +55,19 @@ const assert = require("node:assert/strict");
     await page.locator(`#patientRows [data-pdel="${createdPatientId}"]`).click();
     assert.equal(await page.locator("#patientRows tr").count(), 5, "test patient should be removable");
 
+    // A recorded arrival must appear in the same patient's journey and persist in local demo storage.
+    await page.locator('[data-view="arrival"]').click();
+    const arrivalAnswers = ["DEMO-P001", "QA Companion", "Caregiver", "QA Nurse · Staff Nurse", "Reception → OPD"];
+    page.on("dialog", async dialog => { await dialog.accept(arrivalAnswers.shift() ?? ""); });
+    await page.locator("#recordArrival").click();
+    assert.equal(arrivalAnswers.length, 0, "all arrival prompts should be completed");
+    await page.locator('[data-view="journey"]').click();
+    await page.locator("#journeyPatient").selectOption("DEMO-P001");
+    await page.locator("#journeyTimeline").getByText("Patient arrived").waitFor({ state: "visible" });
+    assert.match(await page.locator("#journeyTimeline").innerText(), /QA Companion.*Caregiver.*QA Nurse/);
+    const savedJourney = await page.evaluate(() => JSON.parse(localStorage.getItem("mediflow_demo_journey_v1") || "{}"));
+    assert.ok(savedJourney["DEMO-P001"].some(event => event.title === "Patient arrived"), "arrival should persist in patient journey storage");
+
     await page.locator('[data-view="reviews"]').click();
     await page.locator("#reviewRole").selectOption({ label: "Developer / tester" });
     await page.locator("#reviewModule").selectOption({ label: "Overall experience" });
