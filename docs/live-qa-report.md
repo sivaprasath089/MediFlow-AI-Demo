@@ -24,11 +24,19 @@ Patient Journey was partially populated during the follow-up inspection: the pat
 
 ## Root-cause status
 
-The browser automation could not access DevTools console errors, network response headers or a configurable viewport. The source repository contains the seeded arrays, render functions and initialization calls, but the exact runtime failure or deployment/cache cause is **not confirmed**. Do not treat a script parsing failure as a verified diagnosis.
+**Root cause confirmed by source inspection:** the JavaScript bound click handlers to `#patientModalClose` and `#patientModal`, but the published HTML was missing the patient modal container. The first null-element binding threw during script initialization, preventing later table rendering and event-handler setup. The modal markup has now been restored. A browser smoke test was added to catch this class of initialization failure. Deployment and browser-test results for the fix are tracked in GitHub Actions.
 
 ## Reviewer Feedback notes
 
 The feedback screen is visually clear and exposes useful review categories. Submit-time validation was not tested. Add visible required indicators and accessible labels as a follow-up improvement.
+
+## Fixes committed after the review
+
+- Restored the missing patient profile modal and close control that halted app initialization.
+- Added a visible **Restore demo data** action for stale or empty browser-local demo storage; it confirms before replacing local demo records and keeps reviewer feedback.
+- Seeded the event ledger with fictional sample activity and added empty-state messages for workforce and inventory tables.
+- Made the Patient Journey selector rebuild from current patient records and refresh after patient registration / saved timeline loading.
+- Added Playwright browser smoke tests for seeded records, navigation, reviewer submission, CSV export, stale-storage recovery and a 390px mobile viewport.
 
 ## Next engineering checks
 
