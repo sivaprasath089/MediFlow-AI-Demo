@@ -7,7 +7,7 @@
 
 ## Executive result
 
-<badge>Post-fix live review passed</badge>
+**Result: PASS — post-fix live review**
 
 The first review exposed a critical initialization failure and a separate navigation failure. Both were traced to source and corrected. A follow-up live browser review then successfully navigated all ten workspaces, confirmed seeded content was visibly rendered and verified the patient registration modal opens and closes.
 
