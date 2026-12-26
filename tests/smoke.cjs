@@ -77,6 +77,28 @@ const assert = require("node:assert/strict");
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator("#menu").click();
     await page.locator("#sidebar.open").waitFor({ state: "visible" });
+
+    // A short viewport forces the fixed side navigation to scroll. Its wheel
+    // gestures must stay inside the panel rather than moving the live page.
+    await page.setViewportSize({ width: 390, height: 320 });
+    await page.mouse.move(120, 250);
+    await page.mouse.wheel(0, 650);
+    await page.waitForTimeout(100);
+    const sideScroll = await page.evaluate(() => {
+      const panel = document.querySelector("#sidebar");
+      return {
+        panelScrollTop: panel.scrollTop,
+        panelCanScroll: panel.scrollHeight > panel.clientHeight,
+        overscrollBehaviorY: getComputedStyle(panel).overscrollBehaviorY,
+        pageScrollY: window.scrollY
+      };
+    });
+    assert.ok(sideScroll.panelCanScroll, "Mobile sidebar should have an independently scrollable area on a short viewport");
+    assert.ok(sideScroll.panelScrollTop > 0, "Wheel input should scroll the sidebar");
+    assert.equal(sideScroll.overscrollBehaviorY, "contain", "Sidebar should contain scroll chaining");
+    assert.equal(sideScroll.pageScrollY, 0, "Scrolling the sidebar must not move the live page");
+
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('[data-view="reviews"]').click();
     await page.locator("#reviews.active").waitFor({ state: "visible" });
     const dimensions = await page.evaluate(() => ({
