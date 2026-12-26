@@ -14,6 +14,7 @@ A mobile-responsive, fictional-data prototype for the MediFlow AI hospital opera
 - **Arrival & companions:** record who accompanied a patient, their relationship, attending staff and current location/status.
 - **Employees & shifts:** view a fictional employee directory and add demo staff entries.
 - **Inventory & supplies:** review central and department-level balances for medicines and consumables, add catalogue items, transfer stock and request emergency refills.
+- **Billing & payment integrity:** create itemised invoices from a fixed demo tariff catalogue, record partial payments, reject duplicate references and calculate balances. These are simulated local entries, not real payment processing.
 - **Event ledger:** review and export local demo events.
 
 ## Important limitations
