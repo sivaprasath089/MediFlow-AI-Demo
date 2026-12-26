@@ -70,6 +70,19 @@ const assert = require("node:assert/strict");
     const savedJourney = await page.evaluate(() => JSON.parse(localStorage.getItem("mediflow_demo_journey_v1") || "{}"));
     assert.ok(savedJourney["DEMO-P001"].some(event => event.title === "Patient arrived"), "arrival should persist in patient journey storage");
 
+    // Expired or quarantined stock must be visibly blocked from transfer.
+    await page.locator('[data-view="inventory"]').click();
+    const openingCentral = await page.evaluate(() => {
+      const item = stockItems.find(x => x.id === "STK-001");
+      item.expiry = "2020-01";
+      return item.central;
+    });
+    await page.locator("#stockRows").getByText("Expired · blocked").waitFor({ state: "visible" });
+    page.once("dialog", dialog => dialog.accept("STK-001"));
+    await page.evaluate(() => transferStock());
+    const afterBlockedTransfer = await page.evaluate(() => stockItems.find(x => x.id === "STK-001").central);
+    assert.equal(afterBlockedTransfer, openingCentral, "expired stock must not be transferred");
+
     await page.locator('[data-view="reviews"]').click();
     await page.locator("#reviewRole").selectOption({ label: "Developer / tester" });
     await page.locator("#reviewModule").selectOption({ label: "Overall experience" });
