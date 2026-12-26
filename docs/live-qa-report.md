@@ -38,13 +38,12 @@ The feedback screen is visually clear and exposes useful review categories. Subm
 - Made the Patient Journey selector rebuild from current patient records and refresh after patient registration / saved timeline loading.
 - Added Playwright browser smoke tests for seeded records, navigation, reviewer submission, CSV export, stale-storage recovery and a 390px mobile viewport.
 
-## Next engineering checks
+## Remaining engineering checks
 
-1. Capture the deployed-page JavaScript console error using a real browser console.
-2. Add browser smoke tests asserting seeded records appear in every data list.
-3. Surface initialization errors instead of silently leaving empty tables.
-4. Test list views at desktop and real mobile viewports.
-5. Keep all public demo data fictional.
+1. Confirm the automated Playwright CI run passes, including the 390px mobile horizontal-overflow check and patient CRUD/recovery tests.
+2. Test mobile screen interaction on a real Android device.
+3. Add production backend, authenticated roles, tenant isolation and server-side audit controls before real clinic data is considered.
+4. Keep all public demo data fictional.
 
 ## Limitations
 
