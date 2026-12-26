@@ -66,6 +66,7 @@ const assert = require("node:assert/strict");
     await page.reload({ waitUntil: "networkidle" });
     page.once("dialog", dialog => dialog.accept());
     await page.locator("#restoreDemoData").click();
+    await page.locator('[data-view="patients"]').click();
     await page.locator("#patientRows tr").first().waitFor({ state: "visible" });
     for (const [selector, minimum, label] of expected) {
       const count = await page.locator(selector).count();
