@@ -54,7 +54,8 @@ button,input{font-size:inherit}button{min-height:38px;touch-action:manipulation;
 :focus-visible{outline:2px solid #a8f5e9;outline-offset:3px}
 .sidebar{
  background:rgba(7,16,23,.72);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
- border-right:1px solid var(--line);box-shadow:12px 0 50px rgba(0,0,0,.12)
+ border-right:1px solid var(--line);box-shadow:12px 0 50px rgba(0,0,0,.12);
+ overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin
 }
 .clinic,.help,.nav button.active,.nav button:hover{
  background:linear-gradient(135deg,rgba(150,226,224,.13),rgba(255,255,255,.025));
