@@ -75,7 +75,10 @@ const assert = require("node:assert/strict");
 
     // Mobile layout smoke check: page itself must not overflow horizontally.
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator("#menu").click();
+    await page.locator("#sidebar.open").waitFor({ state: "visible" });
     await page.locator('[data-view="reviews"]').click();
+    await page.locator("#reviews.active").waitFor({ state: "visible" });
     const dimensions = await page.evaluate(() => ({
       viewport: window.innerWidth,
       document: document.documentElement.scrollWidth
