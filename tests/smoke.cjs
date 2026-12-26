@@ -1,0 +1,83 @@
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const errors = [];
+  try {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    const page = await context.newPage();
+    page.on("pageerror", error => errors.push(error.message));
+    await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+
+    const expected = [
+      ["#patientRows tr", 5, "patient records"],
+      ["#employeeRows tr", 6, "employee records"],
+      ["#stockRows tr", 6, "inventory records"],
+      ["#arrivalRows tr", 2, "arrival records"],
+      ["#invoiceRows tr", 2, "invoice records"],
+      ["#tariffRows tr", 4, "tariff records"],
+      ["#ledgerRows tr", 3, "event ledger records"]
+    ];
+    for (const [selector, minimum, label] of expected) {
+      const count = await page.locator(selector).count();
+      assert.ok(count >= minimum, `Expected at least ${minimum} ${label}; received ${count}`);
+    }
+
+    for (const view of ["overview","patients","journey","appointments","tasks","billing","arrival","employees","inventory","ledger","reviews"]) {
+      await page.locator(`[data-view="${view}"]`).click();
+      await assert.doesNotReject(() => page.locator(`#${view}.active`).waitFor({ state: "visible", timeout: 3000 }));
+    }
+
+    await page.locator('[data-view="reviews"]').click();
+    await page.locator("#reviewRole").selectOption({ label: "Developer / tester" });
+    await page.locator("#reviewModule").selectOption({ label: "Overall experience" });
+    await page.locator("#reviewRating").selectOption("5");
+    await page.locator("#reviewMessage").fill("Automated CI smoke test feedback. Fictional test only.");
+    await page.locator("#reviewForm button[type=submit]").click();
+    assert.equal(await page.locator("#reviewList .review-entry").count(), 1, "review submission should render");
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.locator("#exportReviews").click()
+    ]);
+    assert.ok(download.suggestedFilename().endsWith(".csv"), "review export should produce CSV");
+
+    // Simulate stale/empty local browser storage and verify safe recovery.
+    await page.evaluate(() => {
+      ["mediflow_demo_patients_v1","mediflow_demo_invoices_v1","mediflow_demo_event_ledger_v1",
+       "mediflow_demo_arrivals_v1","mediflow_demo_journey_v1","mediflow_demo_staff_v1",
+       "mediflow_demo_stock_v1","mediflow_demo_refills_v1"].forEach(key => localStorage.setItem(key, "[]"));
+    });
+    await page.reload({ waitUntil: "networkidle" });
+    page.once("dialog", dialog => dialog.accept());
+    await page.locator("#restoreDemoData").click();
+    await page.locator("#patientRows tr").first().waitFor({ state: "visible" });
+    for (const [selector, minimum, label] of expected) {
+      const count = await page.locator(selector).count();
+      assert.ok(count >= minimum, `Restore failed for ${label}; received ${count}`);
+    }
+
+    // Mobile layout smoke check: page itself must not overflow horizontally.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('[data-view="reviews"]').click();
+    const dimensions = await page.evaluate(() => ({
+      viewport: window.innerWidth,
+      document: document.documentElement.scrollWidth
+    }));
+    assert.ok(dimensions.document <= dimensions.viewport + 1,
+      `Mobile page overflows horizontally: ${JSON.stringify(dimensions)}`);
+    assert.deepEqual(errors, [], `Browser runtime errors: ${errors.join("; ")}`);
+    console.log(JSON.stringify({
+      result: "passed",
+      desktop_viewport: "1440x1000",
+      mobile_viewport: "390x844",
+      verified: expected.map(x => x[2]).concat(["navigation","review submit","CSV export","empty-storage recovery","mobile horizontal overflow"]),
+      runtime_errors: errors
+    }, null, 2));
+  } finally {
+    await browser.close();
+  }
+})().catch(error => {
+  console.error(error);
+  process.exit(1);
+});
