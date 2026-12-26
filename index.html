@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12"><title>MediFlow AI | Healthcare Command Center</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
+:root{color-scheme:dark;--bg:#090d12;--panel:#14212a;--line:#ffffff15;--text:#edf5f7;--muted:#91a2ad;--cyan:#91e5e2;--green:#8cdbb8;--amber:#efc38a;font-family:'DM Sans',sans-serif}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#28505c55,transparent 45%),var(--bg);color:var(--text);font-size:14px}button,input{font:inherit}button{cursor:pointer}.sidebar{position:fixed;inset:0 auto 0 0;width:238px;padding:24px 15px;background:#0b1118ed;border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:5;backdrop-filter:blur(20px)}.brand{display:flex;gap:10px;align-items:center;padding:0 8px 25px}.mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#b8f6ee,#478b94 60%,#203746);display:grid;place-items:center;color:#0b2529;font-weight:900;font-size:19px}.brand b{font:800 18px Manrope}.brand small{display:block;color:#71909a;font-size:8px;letter-spacing:1.8px}.clinic{display:flex;gap:9px;align-items:center;padding:11px;background:#ffffff08;border:1px solid var(--line);border-radius:12px;margin-bottom:26px}.avatar{width:32px;height:32px;border-radius:9px;background:#294a53;color:#c8f4ed;display:grid;place-items:center;font-size:10px;font-weight:700}.clinic b{display:block;font-size:10px}.clinic small,.user small{display:block;color:var(--muted);font-size:9px;margin-top:3px}.nav-label{font-size:9px;letter-spacing:1.5px;color:#667c88;padding:0 10px}.nav{display:grid;gap:4px}.nav button{border:1px solid transparent;background:none;color:#9cabb4;text-align:left;border-radius:9px;padding:11px 10px;font-size:11px;transition:.2s}.nav button.active,.nav button:hover{color:#eaffff;background:#86dbd41a;border-color:#86dbd41e;box-shadow:inset 2px 0 var(--cyan)}.nav button span{display:inline-block;width:22px;color:#86a1aa}.count{float:right;background:#263f49;padding:3px 7px;border-radius:20px;font-size:9px}.bottom{margin-top:auto}.help{padding:13px;border:1px solid #86d8d21c;border-radius:12px;background:#13242d;margin-bottom:13px}.help b{font-size:11px}.help p{font-size:9px;color:var(--muted);line-height:1.5}.help button{border:0;background:none;padding:0;color:var(--cyan);font-size:10px}.user{display:flex;gap:9px;align-items:center;border-top:1px solid var(--line);padding:12px 4px 0;font-size:10px}.user .avatar{border-radius:50%;background:#514467;color:#eee0ff}main{margin-left:238px}.topbar{height:62px;position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;padding:0 32px;background:#0a1118d9;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}.crumb{font-size:10px;color:#9aabb5}.crumb b{color:#edf5f7}.demo{font-size:9px;border:1px solid var(--line);padding:6px 10px;border-radius:20px;color:#a8b9c1}.demo i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#83ddb7;margin-right:6px}.menu{display:none}.content{max-width:1450px;margin:auto;padding:31px 32px}.view{display:none;animation:fade .25s ease}.view.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}.welcome,.pagehead{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin-bottom:23px}.eyebrow{font-size:9px;letter-spacing:1.6px;font-weight:700;color:#83a0aa;margin:0 0 8px}.welcome h1,.pagehead h1{font:700 26px Manrope;letter-spacing:-1px;margin:0}.sub{font-size:11px;color:var(--muted);margin:7px 0 0}.actions{display:flex;gap:8px}.btn{border-radius:9px;padding:10px 13px;font-size:10px;font-weight:600;transition:.2s}.btn:active{transform:scale(.97)}.primary{border:1px solid #a6efdf99;background:linear-gradient(135deg,#b2f2e8,#72bfc0);color:#10282b}.quiet{border:1px solid var(--line);background:#ffffff07;color:#c0cdd2}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}.metric,.panel,.task{background:linear-gradient(145deg,#192832ed,#111a22);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 28px #0002}.metric{padding:15px}.metrichead{display:flex;justify-content:space-between;color:#9eafb8;font-size:10px}.mi{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#1d3b4b;color:#8bd9f0}.metric:nth-child(2) .mi{background:#1c3b35;color:#8ee0bd}.metric:nth-child(3) .mi{background:#413528;color:#f1c58c}.metric:nth-child(4) .mi{background:#352e4a;color:#c3b3f5}.num{font:700 27px Manrope;margin:10px 0 6px}.foot{font-size:9px;color:#82949e}.up{color:#83d8b6;font-weight:700;margin-right:5px}.columns{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin-bottom:14px}.panel{padding:18px;min-width:0}.panelhead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:13px}.panel h2{font:700 14px Manrope;margin:0}.panelhead .eyebrow{margin-bottom:5px}.link{background:none;border:0;color:#90d7d4;font-size:10px}.badge{font-size:9px;padding:4px 7px;border-radius:20px;background:#263f49;color:#bde9e7}.queue{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #ffffff0b}.queue:first-of-type{border:0;padding-top:2px}.symbol{width:29px;height:29px;border-radius:9px;display:grid;place-items:center;flex:none;background:#403528;color:#f1c58c}.queue:nth-child(3) .symbol{background:#422c35;color:#e99da9}.queue:nth-child(4) .symbol{background:#1e3847;color:#8bd9f0}.qcopy{flex:1;min-width:0}.qcopy b{font-size:10px}.qcopy p{font-size:9px;color:#96a6af;margin:4px 0}.qcopy small{font-size:8px;color:#718591}.review{background:#ffffff08;border:1px solid var(--line);border-radius:7px;padding:7px 9px;color:#b7d9dc;font-size:9px;white-space:nowrap}.ai{background:radial-gradient(ellipse at 100% 0,#5daeb51f,transparent 48%),linear-gradient(145deg,#172b34,#111a22);border-color:#91d9d522}.aihead{display:flex;align-items:center;gap:9px}.orb{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#c0fff3,#4a9196 60%,#203c4c);color:#e6ffff;font-size:17px;box-shadow:0 0 20px #78ddd633}.aihead h2{font-size:13px}.ready{margin-left:auto;color:#90d8b8;font-size:9px}.ready i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#83ddb7;margin-right:5px}.aidesc{font-size:10px;color:#9aadb6;line-height:1.6;margin:13px 0}.suggestion{display:flex;align-items:center;gap:8px;border:1px solid #90dfd51f;background:#7bcfca0b;border-radius:9px;padding:10px;font-size:9px;color:#c5d8dc}.suggestion span:nth-child(2){flex:1;line-height:1.45}.suggestion button,.ask button{border:1px solid #9be3dc33;border-radius:7px;background:#29464d;color:#a8f1e7;width:27px;height:27px}.ask{display:flex;gap:6px;padding:5px;margin-top:9px;border:1px solid var(--line);border-radius:10px;background:#07101788}.ask input{flex:1;min-width:0;background:none;border:0;outline:0;color:white;padding:5px;font-size:10px}.ask button{font-size:16px}.aifoot{display:flex;justify-content:space-between;color:#718b94;font-size:8px;margin-top:9px}.lower{display:grid;grid-template-columns:1fr 1fr;gap:14px}.stats{display:flex;justify-content:space-between;margin:21px 0 13px}.stats b{display:block;font:700 17px Manrope}.stats small{font-size:8px;color:#8c9da7}.bar{height:8px;display:flex;gap:2px;background:#27343d;border-radius:20px;overflow:hidden}.bar span:first-child{width:75%;background:linear-gradient(90deg,#4b9c8b,#8eddbb);border-radius:20px}.bar span:nth-child(2){width:14%;background:#d5a86e}.bar span:nth-child(3){flex:1;background:#596c77}.legend{font-size:8px;color:#8d9da6;margin-top:12px}.activity{display:flex;gap:9px;padding:9px 0;border-top:1px solid #ffffff0b}.activity:first-child{border:0}.dot{width:7px;height:7px;border-radius:50%;background:#8bd8b5;margin:4px 0 0}.activity b{font-size:9px}.activity p{font-size:8px;color:#82949e;margin:4px 0 0}.note{font-size:9px;color:#718590;margin-top:15px}.tablepanel{padding:0;overflow:hidden}.tools{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}.search{width:min(300px,65%);background:#0b141b;border:1px solid var(--line);border-radius:8px;padding:9px;color:white;font-size:10px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;color:#718591;background:#ffffff04;font-size:9px;padding:12px 15px}td{border-top:1px solid #ffffff0b;padding:12px 15px;color:#c6d2d8;font-size:10px}td:first-child{font-weight:600;color:#e5eef0}.person{display:flex;align-items:center;gap:8px}.person i{font-style:normal;width:27px;height:27px;border-radius:8px;background:#294550;color:#c4efea;display:grid;place-items:center;font-size:8px}.status{display:inline-block;padding:5px 8px;border-radius:20px;font-size:8px}.confirmed{background:#1c3a34;color:#92dfbc}.unconfirmed{background:#413426;color:#f0c58b}.completed{background:#1e3948;color:#8bd1e8}.pending{background:#3b2e40;color:#d4b3e7}.filters{display:flex;gap:5px;margin-bottom:12px}.filter{border:1px solid transparent;background:none;color:#8e9fa8;border-radius:8px;padding:8px 11px;font-size:9px}.filter.active{background:#1b333b;border-color:#41636a;color:#d1f3ef}.taskgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.task{padding:16px}.tasktop{display:flex;justify-content:space-between;align-items:center}.tasktype{color:#8dcac9;font-size:8px;letter-spacing:1px}.task h3{font:600 12px Manrope;margin:13px 0 6px}.task p{font-size:9px;color:#9aabb4;line-height:1.55}.taskfoot{border-top:1px solid var(--line);padding-top:11px;margin-top:13px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#8497a1;font-size:8px}.taskactions{display:flex;gap:5px}.taskactions button{border:1px solid var(--line);background:#1b2b34;color:#bad8d8;border-radius:7px;padding:6px 8px;font-size:8px}.taskactions .approve{background:#23453e;color:#a9edca;border-color:#3b6c5b}.toast{position:fixed;right:18px;bottom:18px;z-index:20;padding:12px 15px;border:1px solid #9adfc833;border-radius:10px;background:#17302f;color:#d8f8eb;box-shadow:0 10px 30px #0008;font-size:10px;animation:fade .2s}
+@media(max-width:1080px){.sidebar{width:210px}main{margin-left:210px}.content{padding:25px 22px}.topbar{padding:0 22px}.metrics{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}}
+@media(max-width:700px){.sidebar{transform:translateX(-105%);transition:.25s;width:250px;box-shadow:15px 0 40px #0009}.sidebar.open{transform:translateX(0)}main{margin:0}.topbar{height:56px;padding:0 12px}.menu{display:block;background:#15242c;border:1px solid var(--line);border-radius:8px;color:#d9e6e9;padding:6px 9px}.crumb{margin-right:auto;margin-left:9px}.demo{font-size:0;padding:7px}.demo i{margin:0}.content{padding:21px 12px}.welcome,.pagehead{align-items:flex-start;flex-direction:column}.welcome h1,.pagehead h1{font-size:22px}.actions{width:100%}.actions .btn{flex:1}.metrics{gap:8px}.metric{padding:12px}.num{font-size:22px}.lower{grid-template-columns:1fr}.taskgrid{grid-template-columns:1fr}.panel{padding:14px}.queue{gap:7px}.review{padding:6px}.stats b{font-size:15px}}
+
+/* Patient journey timeline */
+.journey-toolbar{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:14px}
+.journey-toolbar label{display:block;color:#91aeb6;font-size:9px;letter-spacing:1.2px;margin-bottom:8px}
+.journey-toolbar .search{width:min(390px,70vw)}
+.journey-summary{color:#a8c3c8;font-size:10px}
+.journey-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(220px,.75fr);gap:14px}
+.journey-main{min-width:0}
+.journey-filters{margin-top:16px}
+.timeline{position:relative;padding:8px 0 0 8px}
+.timeline:before{content:"";position:absolute;left:19px;top:15px;bottom:15px;width:1px;background:linear-gradient(rgba(150,232,222,.55),rgba(150,232,222,.08))}
+.timeline-event{position:relative;display:flex;gap:15px;padding:0 0 22px}
+.timeline-mark{z-index:1;flex:none;width:23px;height:23px;border-radius:50%;border:1px solid rgba(167,239,229,.35);background:#183b40;box-shadow:0 0 0 5px rgba(125,213,204,.06)}
+.timeline-mark.appointment{background:#31454d}.timeline-mark.visit{background:#1c4a3c}.timeline-mark.billing{background:#4a3b2b}.timeline-mark.follow-up{background:#403451}
+.timeline-copy{min-width:0;flex:1;padding:1px 0 0}
+.timeline-meta{display:flex;justify-content:space-between;gap:10px;color:#8fb6b9;font-size:8px;letter-spacing:1px}
+.timeline-meta time{color:#80949e;letter-spacing:0;text-align:right}
+.timeline-copy h3{font:600 12px Manrope;margin:8px 0 5px}
+.timeline-copy p{font-size:10px;line-height:1.55;color:#a3b5bc;margin:0 0 9px}
+.journey-side h2{font:700 14px Manrope;margin:0 0 18px}
+.journey-fact{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:9px;color:#94aab2}
+.journey-fact b{color:#e1f2f1;text-align:right;max-width:55%;overflow-wrap:anywhere}
+@media(max-width:850px){.journey-layout{grid-template-columns:minmax(0,1fr)}.journey-side{order:-1}.journey-toolbar{align-items:flex-start;flex-direction:column}.journey-toolbar .search{width:min(100%,420px)}}
+@media(max-width:700px){.journey-toolbar{gap:10px}.journey-toolbar>div:first-child{width:100%}.journey-toolbar .search{width:100%}.timeline-meta{flex-direction:column;gap:5px}.timeline-meta time{text-align:left}.journey-fact{font-size:10px}}
+
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ── MEDIFLOW LIQUID GLASS SYSTEM ───────────────────────────────────── */
+:root{
+ --bg:#071016;--panel:rgba(18,34,43,.62);--panel-strong:rgba(20,39,49,.82);
+ --line:rgba(195,239,241,.13);--line-hi:rgba(190,246,240,.26);
+ --text:#effafa;--muted:#a2b6bd;--cyan:#a6f2e8;--green:#a0e9c5;
+ --glass-shadow:0 18px 55px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.07);
+ --glass-blur:blur(22px) saturate(155%);
+ --page-pad:clamp(14px,3vw,38px);
+ --radius-xl:clamp(15px,1.5vw,22px);
+}
+html{scroll-behavior:smooth;scroll-padding-top:78px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+ min-height:100svh;overflow-x:hidden;
+ background:
+  radial-gradient(ellipse at 82% 0%,rgba(71,164,166,.19),transparent 38%),
+  radial-gradient(ellipse at 8% 38%,rgba(63,102,153,.12),transparent 35%),
+  radial-gradient(ellipse at 65% 100%,rgba(43,119,108,.12),transparent 42%),#071016;
+}
+button,input{font-size:inherit}button{min-height:38px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #a8f5e9;outline-offset:3px}
+.sidebar{
+ background:rgba(7,16,23,.72);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+ border-right:1px solid var(--line);box-shadow:12px 0 50px rgba(0,0,0,.12)
+}
+.clinic,.help,.nav button.active,.nav button:hover{
+ background:linear-gradient(135deg,rgba(150,226,224,.13),rgba(255,255,255,.025));
+ border-color:var(--line-hi);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)
+}
+.nav button{min-height:42px;border-radius:12px}
+main{min-width:0}
+.topbar{
+ background:rgba(8,17,24,.62);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+ border-bottom:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.12)
+}
+.content{width:100%;max-width:1600px;padding:clamp(18px,3vw,42px) var(--page-pad)}
+.metric,.panel,.task{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:linear-gradient(145deg,rgba(35,58,68,.64),rgba(13,26,35,.72));
+ border:1px solid var(--line);border-radius:var(--radius-xl);
+ box-shadow:var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)
+}
+.metric:before,.panel:before,.task:before{
+ content:"";position:absolute;inset:0 0 auto;height:1px;pointer-events:none;
+ background:linear-gradient(90deg,transparent,rgba(224,255,250,.24),transparent)
+}
+.metric,.panel,.task,.clinic,.help,.suggestion,.ask,.search,.review,.filter,.btn,.demo{
+ transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease
+}
+.metric:hover,.task:hover{border-color:rgba(173,239,231,.27);transform:translateY(-2px)}
+.ai{background:radial-gradient(ellipse at 100% 0,rgba(106,220,211,.16),transparent 55%),linear-gradient(145deg,rgba(35,75,80,.72),rgba(13,27,36,.78));border-color:rgba(146,231,222,.2)}
+.orb{box-shadow:0 0 0 5px rgba(140,226,218,.07),0 0 34px rgba(120,231,220,.32)}
+.btn,.review,.taskactions button,.suggestion button,.ask button,.menu{
+ border-radius:12px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)
+}
+.primary{background:linear-gradient(135deg,#c4fff1,#80d8cf 55%,#5eafb5);border:1px solid rgba(220,255,249,.55);box-shadow:0 7px 24px rgba(91,194,181,.17)}
+.primary:hover{box-shadow:0 10px 30px rgba(91,194,181,.27);transform:translateY(-1px)}
+.quiet,.review,.taskactions button,.filter,.demo{background:rgba(255,255,255,.045);border-color:var(--line)}
+.quiet:hover,.review:hover,.taskactions button:hover,.filter:hover{background:rgba(154,228,223,.12);border-color:var(--line-hi)}
+.suggestion{background:rgba(126,216,205,.075);border-color:rgba(144,223,213,.2);border-radius:13px}
+.ask{background:rgba(3,12,18,.48);border-color:var(--line-hi);border-radius:13px;min-height:48px}
+.ask:focus-within,.search:focus{border-color:rgba(166,242,232,.6);box-shadow:0 0 0 3px rgba(130,222,213,.09)}
+.ask input{font-size:13px}
+.search{background:rgba(3,12,18,.42);border-color:var(--line);border-radius:11px;min-height:42px;font-size:13px}
+.status,.badge{border:1px solid rgba(255,255,255,.07);border-radius:30px}
+.tablepanel{background:rgba(15,29,38,.65)}
+th{background:rgba(190,241,238,.045)}
+td{border-color:rgba(255,255,255,.07)}
+.filters{flex-wrap:wrap}
+.filter.active{background:rgba(126,216,205,.15);border-color:rgba(145,226,219,.3)}
+.toast{backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);background:rgba(22,57,54,.88);border-color:rgba(154,239,216,.35);border-radius:14px}
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+ .sidebar,.topbar,.metric,.panel,.task{background:#13232d}
+}
+@container (max-width:650px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.columns,.lower{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px) and (min-width:701px){
+ .sidebar{width:78px;padding:18px 10px}
+ .brand{justify-content:center;padding:0 0 22px}.brand>div:last-child,.clinic>div,.nav-label,.help,.user>span:last-child{display:none}
+ .clinic{justify-content:center;padding:8px;margin-bottom:20px}
+ .nav button{font-size:0;text-align:center;padding:11px 5px}
+ .nav button span{font-size:17px;width:auto}.nav button .count{display:none}
+ .user{justify-content:center}.user .avatar{margin:auto}
+ main{margin-left:78px}
+ .content{padding-inline:clamp(18px,2.5vw,30px)}
+}
+@media(max-width:700px){
+ :root{--page-pad:13px}
+ .sidebar{width:min(84vw,310px);padding:20px 15px;padding-bottom:max(18px,env(safe-area-inset-bottom));background:rgba(7,16,23,.91)}
+ .sidebar.open{transform:translateX(0)}
+ .topbar{height:58px;padding-inline:13px;padding-top:env(safe-area-inset-top)}
+ .menu{display:grid;place-items:center;width:40px;height:40px;padding:0;font-size:17px;background:rgba(155,225,221,.1);border:1px solid var(--line)}
+ .crumb{font-size:11px}
+ .demo{font-size:0;padding:8px}.demo i{margin:0}
+ .content{padding-top:21px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+ .welcome,.pagehead{gap:13px;margin-bottom:18px}
+ .welcome h1,.pagehead h1{font-size:clamp(21px,6vw,27px);line-height:1.15;letter-spacing:-.7px}
+ .eyebrow{font-size:8px;letter-spacing:1.25px}
+ .sub{font-size:12px;line-height:1.5}
+ .actions{display:grid;grid-template-columns:1fr 1.2fr;width:100%}
+ .btn{min-height:46px;font-size:11px;padding:10px}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .metric{padding:clamp(11px,3vw,15px);border-radius:15px}
+ .metrichead{font-size:clamp(9px,2.5vw,11px);gap:5px;align-items:center}
+ .mi{width:27px;height:27px;flex:none}
+ .num{font-size:clamp(20px,6vw,26px);margin:9px 0 5px}
+ .foot{font-size:9px;line-height:1.4}
+ .columns,.lower{grid-template-columns:minmax(0,1fr);gap:10px}
+ .panel{padding:clamp(13px,3.6vw,17px)}
+ .panel h2{font-size:14px}
+ .queue{gap:8px;padding:12px 0}
+ .qcopy b{font-size:10px}.qcopy p{font-size:9px;line-height:1.4}
+ .review{font-size:9px;padding:8px;min-height:36px}
+ .stats{gap:8px;flex-wrap:wrap}
+ .stats>div{min-width:62px}
+ .stats b{font-size:16px}
+ .stats small{font-size:9px}
+ .taskgrid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .task{padding:15px}
+ .task h3{font-size:13px;line-height:1.4}
+ .task p{font-size:11px}
+ .taskfoot{font-size:9px;flex-wrap:wrap}
+ .taskactions button{font-size:10px;min-height:38px;padding:7px 10px}
+ .filters{overflow-x:auto;flex-wrap:nowrap;padding-bottom:5px;scrollbar-width:none}
+ .filters::-webkit-scrollbar{display:none}
+ .filter{white-space:nowrap;min-height:39px}
+ .tablepanel{border-radius:14px}
+ .tools{gap:8px;align-items:center;flex-wrap:wrap;padding:11px}
+ .search{width:100%;font-size:13px}
+ .tools .sub{margin:0}
+ .tablewrap{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+ table{min-width:650px}
+ th,td{padding:12px 11px}
+ .note{font-size:9px;line-height:1.55}
+ .toast{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));text-align:center}
+}
+@media(max-width:380px){
+ .metrichead{font-size:9px}.metrichead .mi{width:23px;height:23px}
+ .num{font-size:20px}.up{display:block;margin:0 0 3px}
+ .actions{grid-template-columns:1fr}
+ .queue{align-items:flex-start}.symbol{width:26px;height:26px}
+ .review{white-space:normal}
+}
+@media(min-width:1500px){.content{padding-inline:44px}.metrics{gap:16px}.columns,.lower{gap:18px}.panel{padding:22px}}
+@media(orientation:landscape) and (max-height:520px) and (max-width:900px){
+ .sidebar{overflow-y:auto}.topbar{position:relative}.content{padding-top:16px}
+}
+@media(hover:none){.metric:hover,.task:hover{transform:none}.nav button:hover{background:transparent}}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+</style></head><body>
+<aside class="sidebar" id="sidebar"><div class="brand"><div class="mark">M</div><div><b>MediFlow AI</b><small>HEALTHCARE OPERATING SYSTEM</small></div></div><div class="clinic"><span class="avatar">SF</span><div><b>Sunrise Family Clinic</b><small>Fictional demo workspace</small></div></div><p class="nav-label">WORKSPACE</p><nav class="nav"><button class="active" data-view="overview"><span>◫</span>Command Center</button><button data-view="patients"><span>♙</span>Patients</button><button data-view="journey"><span>↗</span>Patient journey</button><button data-view="appointments"><span>▦</span>Appointments <i class="count">5</i></button><button data-view="tasks"><span>✳</span>Tasks & follow-ups <i class="count">3</i></button></nav><p class="nav-label" style="margin-top:24px">MANAGE</p><nav class="nav"><button data-view="billing"><span>▤</span>Billing</button><button data-view="doctors"><span>⚕</span>Doctors</button></nav><div class="bottom"><div class="help"><b>✦ Your clinic, in sync</b><p>See what needs attention and coordinate the next approved action.</p><button id="tour">Explore workspace ↗</button></div><div class="user"><span class="avatar">AR</span><span><b>Asha Raman</b><small>Clinic Admin · Demo</small></span></div></div></aside>
+<main><header class="topbar"><button class="menu" id="menu">☰</button><div class="crumb">Workspace&nbsp; / &nbsp;<b id="crumb">Command Center</b></div><span class="demo"><i></i>Fictional demo data</span></header><div class="content">
+<section class="view active" id="overview"><div class="welcome"><div><p class="eyebrow">SATURDAY, 26 DECEMBER 2026 · CLINIC OVERVIEW</p><h1>Good afternoon, Asha <span style="color:#9ce7dc">✦</span></h1><p class="sub">Here's what needs your attention today.</p></div><div class="actions"><button class="btn quiet" id="export">↓ Export report</button><button class="btn primary" id="newAppointment">＋ New appointment</button></div></div>
+<div class="metrics"><article class="metric"><div class="metrichead">Today's appointments <span class="mi">▦</span></div><div class="num">48</div><div class="foot"><span class="up">↗ 12%</span>vs. last Friday</div></article><article class="metric"><div class="metrichead">Completed visits <span class="mi">✓</span></div><div class="num">36</div><div class="foot"><span class="up">75%</span>of today's schedule</div></article><article class="metric"><div class="metrichead">Pending attention <span class="mi">◷</span></div><div class="num" id="pendingMetric">7</div><div class="foot">Across 3 workflows</div></article><article class="metric"><div class="metrichead">Collections today <span class="mi">₹</span></div><div class="num">₹24,500</div><div class="foot"><span class="up">↗ 8.4%</span>vs. last Friday</div></article></div>
+<div class="columns"><section class="panel"><div class="panelhead"><div><p class="eyebrow">WHAT NEEDS ATTENTION</p><h2>Priority action queue <span class="badge">3</span></h2></div><button class="link" data-goto="tasks">View all →</button></div><div class="queue"><span class="symbol">!</span><div class="qcopy"><b>Unconfirmed appointments</b><p>5 appointments are awaiting confirmation.</p><small>Reception · Scheduling</small></div><button class="review" data-goto="appointments">Review →</button></div><div class="queue"><span class="symbol">◷</span><div class="qcopy"><b>Overdue follow-ups</b><p>3 follow-ups have passed their due date.</p><small>Care coordination</small></div><button class="review" data-goto="tasks">Review →</button></div><div class="queue"><span class="symbol">₹</span><div class="qcopy"><b>Pending invoice balance</b><p>2 invoices need a payment status check.</p><small>Billing · Finance</small></div><button class="review" data-goto="billing">Review →</button></div></section>
+<section class="panel ai"><div class="aihead"><span class="orb">✦</span><div><p class="eyebrow" style="margin:0 0 3px">MEDIFLOW INTELLIGENCE</p><h2>Operations Assistant</h2></div><span class="ready"><i></i>Ready</span></div><p class="aidesc">Ask about clinic operations. I'll investigate the demo records and prepare actions for your review.</p><div class="suggestion"><span>✧</span><span id="suggestionText">Find unconfirmed appointments and prepare reception tasks.</span><button id="suggest">↗</button></div><form class="ask" id="ask"><input id="question" placeholder="Ask about today's operations…" autocomplete="off"><button>↑</button></form><div class="aifoot"><span>◈ Human approval required</span><span>Prototype assistant</span></div></section></div>
+<div class="lower"><section class="panel"><div class="panelhead"><div><p class="eyebrow">LIVE WORKLOAD</p><h2>Appointment flow</h2></div><button class="link" data-goto="appointments">Full schedule →</button></div><div class="stats"><div><b>48</b><small>Scheduled</small></div><div><b>36</b><small>Completed</small></div><div><b>7</b><small>Waiting</small></div><div><b>5</b><small>Unconfirmed</small></div></div><div class="bar"><span></span><span></span><span></span></div><div class="legend">● Completed &nbsp; <span style="color:#d5a86e">● Waiting</span> &nbsp; <span style="color:#667984">● Unconfirmed</span></div></section><section class="panel"><div class="panelhead"><div><p class="eyebrow">LATEST UPDATES</p><h2>Recent activity</h2></div><button class="link" id="audit">Audit trail ⓘ</button></div><div id="activity"><div class="activity"><i class="dot"></i><div><b>Visit marked completed</b><p>Dr. Kiran Dev · 2:42 PM</p></div></div><div class="activity"><i class="dot" style="background:#7dc9e4"></i><div><b>Invoice payment recorded</b><p>₹850 · 2:18 PM</p></div></div><div class="activity"><i class="dot" style="background:#b8a6ed"></i><div><b>Follow-up task assigned</b><p>Meena Raj · 1:56 PM</p></div></div></div></section></div><p class="note">ⓘ Prototype preview using fictional records only. Not connected to a live clinic or patient database.</p></section>
+<section class="view" id="patients"><div class="pagehead"><div><p class="eyebrow">PATIENT WORKSPACE</p><h1>Patients</h1><p class="sub">Search the fictional clinic directory.</p></div><button class="btn primary" id="addPatient">＋ Add patient</button></div><div class="panel tablepanel"><div class="tools"><input class="search" id="patientSearch" placeholder="⌕ Search patients…"><span class="sub" id="patientCount">5 demo patients</span></div><div class="tablewrap"><table><thead><tr><th>PATIENT</th><th>PATIENT ID</th><th>LAST VISIT</th><th>NEXT APPOINTMENT</th><th>STATUS</th></tr></thead><tbody id="patientRows"></tbody></table></div></div></section>
+<section class="view" id="journey">
+<div class="pagehead"><div><p class="eyebrow">CONNECTED PATIENT EXPERIENCE</p><h1>Patient Journey</h1><p class="sub">A unified, chronological view of each patient's administrative journey across the clinic.</p></div><span class="badge">Fictional demo records</span></div>
+<div class="panel journey-toolbar"><div><label for="journeyPatient">SELECT PATIENT</label><select id="journeyPatient" class="search"><option value="DEMO-P001">Kavya Nair · DEMO-P001</option><option value="DEMO-P002">Rohan Iyer · DEMO-P002</option><option value="DEMO-P003">Nila Das · DEMO-P003</option><option value="DEMO-P004">Aditya Sen · DEMO-P004</option><option value="DEMO-P005">Tara Menon · DEMO-P005</option></select></div><div class="journey-summary" id="journeySummary"></div></div>
+<div class="journey-layout"><section class="panel journey-main"><div class="panelhead"><div><p class="eyebrow">PATIENT TIMELINE</p><h2 id="journeyTitle">Kavya Nair</h2></div><span class="badge" id="journeyCount">5 events</span></div><div class="filters journey-filters" id="journeyFilters"><button class="filter active" data-jfilter="All">All events</button><button class="filter" data-jfilter="Appointment">Appointments</button><button class="filter" data-jfilter="Visit">Visits</button><button class="filter" data-jfilter="Billing">Billing</button><button class="filter" data-jfilter="Follow-up">Follow-ups</button></div><div class="timeline" id="journeyTimeline"></div></section><aside class="panel journey-side"><p class="eyebrow">JOURNEY SNAPSHOT</p><h2>At a glance</h2><div id="journeyFacts"></div><p class="note">This timeline contains fictional administrative events only. It is not a clinical decision-support record.</p></aside></div>
+</section>
+<section class="view" id="appointments"><div class="pagehead"><div><p class="eyebrow">SCHEDULING</p><h1>Appointments</h1><p class="sub">Track bookings, confirmations and patient flow.</p></div><button class="btn primary" id="newAppointment2">＋ New appointment</button></div><div class="filters" id="filters"><button class="filter active" data-filter="All">All</button><button class="filter" data-filter="Confirmed">Confirmed</button><button class="filter" data-filter="Unconfirmed">Unconfirmed</button><button class="filter" data-filter="Completed">Completed</button></div><div class="panel tablepanel"><div class="tablewrap"><table><thead><tr><th>PATIENT</th><th>DOCTOR</th><th>TIME</th><th>VISIT TYPE</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="appointmentRows"></tbody></table></div></div></section>
+<section class="view" id="tasks"><div class="pagehead"><div><p class="eyebrow">TEAM COORDINATION</p><h1>Tasks & follow-ups</h1><p class="sub">Keep work visible, assigned and accountable.</p></div><button class="btn primary" id="addTask">＋ New task</button></div><div class="taskgrid" id="taskGrid"></div></section>
+<section class="view" id="billing"><div class="pagehead"><div><p class="eyebrow">FINANCE WORKSPACE</p><h1>Billing overview</h1><p class="sub">A simple view of invoices and payment status.</p></div><button class="btn quiet" id="billingExport">↓ Export summary</button></div><div class="metrics" style="grid-template-columns:repeat(2,minmax(0,260px))"><article class="metric"><div class="metrichead">Collected today <span class="mi">₹</span></div><div class="num">₹24,500</div><div class="foot">Illustrative demo amount</div></article><article class="metric"><div class="metrichead">Open invoices <span class="mi">▤</span></div><div class="num">2</div><div class="foot">Awaiting payment review</div></article></div><div class="panel"><h2>Billing module preview</h2><p class="sub">Invoice creation, payment allocation and balance validation will be connected in a later milestone.</p></div></section>
+<section class="view" id="doctors"><div class="pagehead"><div><p class="eyebrow">CARE TEAM</p><h1>Doctors</h1><p class="sub">Doctor directory and availability preview.</p></div></div><div class="taskgrid"><article class="task"><span class="mi">⚕</span><h3>Dr. Kiran Dev</h3><p>General Medicine · Available today</p></article><article class="task"><span class="mi">⚕</span><h3>Dr. S. Priya</h3><p>Family Medicine · Available today</p></article></div></section>
+</div></main><div id="toasts" aria-live="polite"></div>
+<script>
+const patients=[{id:"DEMO-P001",name:"Kavya Nair",phone:"9000000001",last:"24 Dec 2026",next:"Today · 3:30 PM"},{id:"DEMO-P002",name:"Rohan Iyer",phone:"9000000002",last:"22 Dec 2026",next:"Today · 4:00 PM"},{id:"DEMO-P003",name:"Nila Das",phone:"9000000003",last:"19 Dec 2026",next:"Not scheduled"},{id:"DEMO-P004",name:"Aditya Sen",phone:"9000000004",last:"18 Dec 2026",next:"Tomorrow · 10:00 AM"},{id:"DEMO-P005",name:"Tara Menon",phone:"9000000005",last:"12 Dec 2026",next:"Not scheduled"}];
+const appointments=[{name:"Kavya Nair",id:"DEMO-P001",doctor:"Dr. Kiran Dev",time:"3:30 PM",type:"Follow-up",status:"Confirmed"},{name:"Rohan Iyer",id:"DEMO-P002",doctor:"Dr. S. Priya",time:"4:00 PM",type:"Consultation",status:"Unconfirmed"},{name:"Nila Das",id:"DEMO-P003",doctor:"Dr. Kiran Dev",time:"4:15 PM",type:"Consultation",status:"Unconfirmed"},{name:"Aditya Sen",id:"DEMO-P004",doctor:"Dr. S. Priya",time:"4:30 PM",type:"Review",status:"Confirmed"},{name:"Tara Menon",id:"DEMO-P005",doctor:"Dr. Kiran Dev",time:"5:00 PM",type:"Follow-up",status:"Unconfirmed"},{name:"Mira Shah",id:"DEMO-P006",doctor:"Dr. S. Priya",time:"1:00 PM",type:"Consultation",status:"Completed"},{name:"Dev Anand",id:"DEMO-P007",doctor:"Dr. Kiran Dev",time:"1:30 PM",type:"Review",status:"Completed"}];
+const tasks=[{id:1,type:"RECEPTION WORKFLOW",title:"Confirm today's unconfirmed appointments",desc:"Review unconfirmed bookings and update their status after the reception team completes its approved process.",owner:"Meena Raj",due:"Today · 3:00 PM",status:"Needs approval"},{id:2,type:"CARE COORDINATION",title:"Review overdue follow-up list",desc:"Review three follow-ups past their due date and assign the next administrative step.",owner:"Asha Raman",due:"Overdue",status:"In progress"},{id:3,type:"FINANCE WORKFLOW",title:"Check two pending invoice balances",desc:"Verify payment status for two open invoices before updating the finance summary.",owner:"Arjun Kumar",due:"Today · 5:00 PM",status:"Pending"}];
+let filter="All";const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function toast(s){let n=document.createElement("div");n.className="toast";n.textContent=s;$("#toasts").append(n);setTimeout(()=>n.remove(),2800)}
+function go(v){$$(".view").forEach(x=>x.classList.toggle("active",x.id===v));$$(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.view===v));$("#crumb").textContent=({overview:"Command Center",patients:"Patients",journey:"Patient Journey",appointments:"Appointments",tasks:"Tasks & follow-ups",billing:"Billing",doctors:"Doctors"})[v];$("#sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"})}
+$$("[data-view]").forEach(b=>b.onclick=()=>go(b.dataset.view));$$("[data-goto]").forEach(b=>b.onclick=()=>go(b.dataset.goto));
+function initials(n){return n.split(" ").map(x=>x[0]).slice(0,2).join("")}
+function chip(s){let c=s==="Confirmed"||s==="Active"?"confirmed":s==="Completed"?"completed":s==="Needs approval"||s==="Unconfirmed"?"unconfirmed":"pending";return '<span class="status '+c+'">'+s+'</span>'}
+function renderPatients(q=""){let a=patients.filter(p=>(p.name+p.id+p.phone).toLowerCase().includes(q.toLowerCase()));$("#patientRows").innerHTML=a.map(p=>'<tr><td><div class="person"><i>'+initials(p.name)+'</i>'+p.name+'</div></td><td>'+p.id+'</td><td>'+p.last+'</td><td>'+p.next+'</td><td>'+chip("Active")+'</td></tr>').join("")||'<tr><td colspan="5">No matching patients.</td></tr>';$("#patientCount").textContent=a.length+" demo patients"}
+const journeyEvents={
+"DEMO-P001":[{type:"Registration",date:"12 Dec 2026 · 9:10 AM",title:"Patient registered",detail:"Patient profile created in Sunrise Family Clinic.",state:"Completed"},{type:"Appointment",date:"18 Dec 2026 · 11:30 AM",title:"Follow-up appointment booked",detail:"Scheduled with Dr. Kiran Dev.",state:"Confirmed"},{type:"Visit",date:"18 Dec 2026 · 11:42 AM",title:"Consultation marked completed",detail:"Administrative visit status recorded. Clinical notes are not displayed in this prototype.",state:"Completed"},{type:"Billing",date:"18 Dec 2026 · 12:05 PM",title:"Invoice payment recorded",detail:"Illustrative invoice total ₹850 · Paid.",state:"Paid"},{type:"Follow-up",date:"24 Dec 2026 · 10:00 AM",title:"Next follow-up scheduled",detail:"Follow-up appointment reminder due for staff review.",state:"Upcoming"}],
+"DEMO-P002":[{type:"Registration",date:"10 Dec 2026 · 2:15 PM",title:"Patient registered",detail:"Patient profile created in the demo clinic.",state:"Completed"},{type:"Appointment",date:"26 Dec 2026 · 4:00 PM",title:"Consultation awaiting confirmation",detail:"Booking assigned to Dr. S. Priya.",state:"Needs attention"},{type:"Follow-up",date:"26 Dec 2026 · 4:30 PM",title:"Confirmation task pending",detail:"Reception team should review the booking.",state:"Pending"}],
+"DEMO-P003":[{type:"Registration",date:"05 Dec 2026 · 10:20 AM",title:"Patient registered",detail:"Patient profile created in the demo clinic.",state:"Completed"},{type:"Visit",date:"19 Dec 2026 · 4:10 PM",title:"Visit completed",detail:"Administrative visit status recorded.",state:"Completed"},{type:"Follow-up",date:"23 Dec 2026 · 9:00 AM",title:"Follow-up review overdue",detail:"Staff review required to determine the next administrative step.",state:"Overdue"}],
+"DEMO-P004":[{type:"Registration",date:"02 Dec 2026 · 1:40 PM",title:"Patient registered",detail:"Patient profile created in the demo clinic.",state:"Completed"},{type:"Appointment",date:"26 Dec 2026 · 4:30 PM",title:"Review appointment confirmed",detail:"Scheduled with Dr. S. Priya.",state:"Confirmed"},{type:"Billing",date:"20 Dec 2026 · 5:15 PM",title:"Invoice balance check",detail:"Payment status requires staff verification.",state:"Pending"}],
+"DEMO-P005":[{type:"Registration",date:"28 Nov 2026 · 9:05 AM",title:"Patient registered",detail:"Patient profile created in the demo clinic.",state:"Completed"},{type:"Appointment",date:"26 Dec 2026 · 5:00 PM",title:"Follow-up booking unconfirmed",detail:"Booking assigned to Dr. Kiran Dev.",state:"Needs attention"}]};
+let journeyFilter="All";
+function renderJourney(){
+ const id=$("#journeyPatient").value,p=patients.find(x=>x.id===id),events=journeyEvents[id]||[];
+ $("#journeyTitle").textContent=p?p.name:"Patient timeline";
+ const shown=events.filter(x=>journeyFilter==="All"||x.type===journeyFilter);
+ $("#journeyCount").textContent=shown.length+" events";
+ $("#journeyTimeline").innerHTML=shown.map(x=>'<article class="timeline-event"><span class="timeline-mark '+x.type.toLowerCase().replace(/[^a-z]+/g,"-")+'"></span><div class="timeline-copy"><div class="timeline-meta"><span>'+x.type.toUpperCase()+'</span><time>'+x.date+'</time></div><h3>'+x.title+'</h3><p>'+x.detail+'</p><span class="status '+(x.state==="Completed"||x.state==="Paid"||x.state==="Confirmed"?"confirmed":x.state==="Overdue"||x.state==="Needs attention"?"unconfirmed":"pending")+'">'+x.state+'</span></div></article>').join("")||'<p class="sub">No events in this category for this demo patient.</p>';
+ $("#journeySummary").textContent=(p?p.id:"")+" · "+events.length+" recorded events";
+ const upcoming=events.filter(x=>["Upcoming","Pending","Overdue","Needs attention"].includes(x.state)).length;
+ $("#journeyFacts").innerHTML='<div class="journey-fact"><span>Recorded events</span><b>'+events.length+'</b></div><div class="journey-fact"><span>Items needing review</span><b>'+upcoming+'</b></div><div class="journey-fact"><span>Last recorded activity</span><b>'+((events[events.length-1]||{}).date||"—").split(" · ")[0]+'</b></div><div class="journey-fact"><span>Patient ID</span><b>'+id+'</b></div>';
+}
+function renderAppointments(){let a=appointments.filter(x=>filter==="All"||x.status===filter);$("#appointmentRows").innerHTML=a.map(x=>'<tr><td><div class="person"><i>'+initials(x.name)+'</i>'+x.name+'</div><small style="color:#748994">'+x.id+'</small></td><td>'+x.doctor+'</td><td>'+x.time+'</td><td>'+x.type+'</td><td>'+chip(x.status)+'</td><td>'+(x.status==="Unconfirmed"?'<button class="review" data-confirm="'+x.id+'">Confirm</button>':'—')+'</td></tr>').join("")||'<tr><td colspan="6">No appointments in this filter.</td></tr>'}
+function renderTasks(){$("#taskGrid").innerHTML=tasks.map(t=>'<article class="task"><div class="tasktop"><span class="tasktype">'+t.type+'</span>'+chip(t.status)+'</div><h3>'+t.title+'</h3><p>'+t.desc+'</p><div class="taskfoot"><span>'+t.owner+' · '+t.due+'</span><span class="taskactions">'+(t.status==="Needs approval"?'<button data-reject="'+t.id+'">Reject</button><button class="approve" data-approve="'+t.id+'">Approve</button>':t.status==="In progress"?'<button class="approve" data-done="'+t.id+'">Mark done</button>':'')+'</span></div></article>').join("")}
+function log(title,detail){let d=document.createElement("div");d.className="activity";d.innerHTML='<i class="dot" style="background:#b8a6ed"></i><div><b>'+title+'</b><p>'+detail+'</p></div>';$("#activity").prepend(d)}
+function exportCSV(){let rows=[["Patient","Patient ID","Doctor","Time","Visit type","Status"],...appointments.map(a=>[a.name,a.id,a.doctor,a.time,a.type,a.status])];let csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\n");let url=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));let a=document.createElement("a");a.href=url;a.download="mediflow-demo-appointments.csv";a.click();URL.revokeObjectURL(url);toast("Demo report exported")}
+function investigate(q){let s=q.toLowerCase(),answer;if(s.includes("follow")){answer="Three follow-ups are marked overdue in the demo scenario. Review their records and assign a staff member.";go("tasks")}else if(s.includes("invoice")||s.includes("payment")||s.includes("billing")){answer="Two demo invoices are flagged for a payment-status check. No payment gateway is connected.";go("billing")}else{let n=appointments.filter(a=>a.status==="Unconfirmed").length;answer="I found "+n+" unconfirmed appointments in this fictional dataset. I prepared a reception task for your review. No messages were sent.";if(!tasks.some(t=>t.id===9))tasks.unshift({id:9,type:"AI-PREPARED TASK",title:"Review unconfirmed appointments",desc:"Check the unconfirmed booking list and coordinate with reception. This draft requires your approval.",owner:"Meena Raj",due:"Today",status:"Needs approval"});renderTasks();go("tasks")}log("Operations Assistant investigated a request","Draft only · Human review required");toast("Investigation complete · review the prepared item");$("#suggestionText").textContent=answer}
+function runAI(q){investigate(q)}
+$("#ask").onsubmit=e=>{e.preventDefault();let q=$("#question").value.trim();if(q){runAI(q);$("#question").value=""}};$("#suggest").onclick=()=>runAI("Find unconfirmed appointments and prepare reception tasks");
+$("#journeyPatient").onchange=renderJourney;
+$("#journeyFilters").onclick=e=>{let b=e.target.closest("[data-jfilter]");if(!b)return;journeyFilter=b.dataset.jfilter;$("[data-jfilter]").forEach(x=>x.classList.toggle("active",x===b));renderJourney()};
+function exportClick(){exportCSV()}$("#export").onclick=exportClick;$("#billingExport").onclick=exportClick;
+$("#patientSearch").oninput=e=>renderPatients(e.target.value);
+$("#filters").onclick=e=>{let b=e.target.closest("[data-filter]");if(!b)return;filter=b.dataset.filter;$$(".filter").forEach(x=>x.classList.toggle("active",x===b));renderAppointments()};
+document.addEventListener("click",e=>{let c=e.target.closest("[data-confirm]");if(c){let a=appointments.find(x=>x.id===c.dataset.confirm);a.status="Confirmed";renderAppointments();log("Appointment confirmed",a.name+" · "+a.time);toast("Appointment confirmed in demo data")}let a=e.target.closest("[data-approve]");if(a){let t=tasks.find(x=>x.id==a.dataset.approve);t.status="In progress";renderTasks();log("Task approved",t.title+" · Asha Raman");toast("Task approved in demo workflow")}let r=e.target.closest("[data-reject]");if(r){let t=tasks.find(x=>x.id==r.dataset.reject);t.status="Rejected";renderTasks();log("AI-prepared task rejected",t.title);toast("Draft rejected · no action executed")}let d=e.target.closest("[data-done]");if(d){let t=tasks.find(x=>x.id==d.dataset.done);t.status="Completed";renderTasks();log("Task marked complete",t.title);toast("Task completed in demo workflow")}});
+function newAppointment(){let name=prompt("Patient name (fictional demo name):");if(!name)return;let p=patients.find(x=>x.name.toLowerCase()===name.toLowerCase());if(!p){toast("Add the demo patient first.");return}let time=prompt("Appointment time, e.g. 5:30 PM");if(!time)return;appointments.unshift({name:p.name,id:p.id,doctor:"Dr. Kiran Dev",time,type:"Consultation",status:"Unconfirmed"});renderAppointments();toast("Appointment created as unconfirmed");log("Appointment created",p.name+" · "+time)}
+$("#newAppointment").onclick=newAppointment;$("#newAppointment2").onclick=newAppointment;
+$("#addPatient").onclick=()=>{let name=prompt("Fictional patient name:");if(!name)return;let phone=prompt("Fictional 10-digit phone number:");if(!/^\d{10}$/.test(phone||"")){toast("Enter a 10-digit demo number.");return}let id="DEMO-P"+String(patients.length+1).padStart(3,"0");patients.push({id,name,phone,last:"New patient",next:"Not scheduled"});renderPatients($("#patientSearch").value);toast("Demo patient added");log("Patient record created",name+" · "+id)};
+$("#addTask").onclick=()=>{let title=prompt("New operational task:");if(title){tasks.push({id:Date.now(),type:"MANUAL TASK",title,desc:"Created by clinic staff in the local prototype.",owner:"Asha Raman",due:"Today",status:"In progress"});renderTasks();toast("Task added to demo workspace")}};
+$("#audit").onclick=()=>toast("Activity feed is a simulated audit trail.");$("#tour").onclick=()=>toast("Explore Command Center, Patients, Appointments and Tasks.");$("#menu").onclick=()=>$("#sidebar").classList.toggle("open");
+renderPatients();renderAppointments();renderTasks();renderJourney();
+</script></body></html>
