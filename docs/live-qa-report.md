@@ -1,50 +1,73 @@
-# MediFlow AI Demo – Live QA findings
+# MediFlow AI Demo — Live QA report
 
-**Reviewed:** 26 December 2026  
-**URL:** https://sivaprasath089.github.io/MediFlow-AI-Demo/  
-**Scope:** Read-only desktop browser review. No records were created, changed or deleted.
+**Review date:** 26 December 2026  
+**Live URL:** https://sivaprasath089.github.io/MediFlow-AI-Demo/  
+**Latest tested build:** navigation/modal fixes deployed through GitHub Pages  
+**Review scope:** read-only desktop browser review. No patient records, feedback submissions, edits, deletions or exports were performed.
 
-## Results
+## Executive result
 
-- Command Center: rendered with expected dashboard sections and no visible overlap or clipping.
-- Reviewer Feedback: rendered with role, module, rating, feedback type, severity, device, description and reproduction fields. Inbox and CSV export control were visible. The form was not submitted.
-- Navigation: Patients, Patient Journey, Arrival & Companions, Employees, Inventory, Billing, Event Ledger and Reviewer Feedback opened.
-- **Important issue:** list areas appeared empty despite demo data and explicit record counts. A follow-up inspection found the Patient Journey selector and timeline populated, so a total JavaScript failure is not established.
+<badge>Post-fix live review passed</badge>
 
-## Reproducible empty areas
+The first review exposed a critical initialization failure and a separate navigation failure. Both were traced to source and corrected. A follow-up live browser review then successfully navigated all ten workspaces, confirmed seeded content was visibly rendered and verified the patient registration modal opens and closes.
 
-1. Patients: patient table body empty although the page says `5 demo patients`.
-2. Arrival: arrival table body empty.
-3. Employees: employee table body empty.
-4. Inventory: stock rows, metrics and refill list empty.
-5. Billing: invoice and tariff rows empty.
-6. Event Ledger: rows and metrics empty.
+## Initial defects found and corrected
 
-Patient Journey was partially populated during the follow-up inspection: the patient selector and five-event timeline appeared functional.
+1. **Missing patient modal container:** JavaScript attempted to bind click handlers to `#patientModalClose` and `#patientModal`, but those elements were absent from the HTML. The resulting null-element error stopped script initialization before later renderers and event handlers were registered. The modal markup and close button have been restored.
+2. **Broken SPA navigation selector:** the `go()` function called `.forEach()` on the single element returned by `$()`, instead of using `$$()` to retrieve all matching view and navigation nodes. The handler now iterates the correct node lists.
+3. **Stale/empty local demo storage:** added a visible **Restore demo data** control. It asks for confirmation before replacing browser-local demo records and deliberately preserves reviewer feedback.
+4. **Patient journey selector:** it now refreshes from the patient directory when the list is rendered and after saved journey data is loaded.
+5. **Demo visibility:** seeded the event ledger with fictional sample events and added explicit empty-state messages for workforce and inventory lists.
 
-## Root-cause status
+## Post-fix live browser verification
 
-**Root cause confirmed by source inspection:** the JavaScript bound click handlers to `#patientModalClose` and `#patientModal`, but the published HTML was missing the patient modal container. The first null-element binding threw during script initialization, preventing later table rendering and event-handler setup. The modal markup has now been restored. A browser smoke test was added to catch this class of initialization failure. Deployment and browser-test results for the fix are tracked in GitHub Actions.
+**Viewport:** 1920 × 1080 desktop. Mobile viewport was not configurable in this live browser session.
 
-## Reviewer Feedback notes
+| Workspace | Result | Visible demo content |
+|---|---|---:|
+| Command Center | Passed | 3 activity/priority rows plus 4 metrics |
+| Patients | Passed | 5 patient rows |
+| Patient Journey | Passed | 5 timeline events |
+| Appointments | Passed | 7 appointment rows |
+| Tasks & follow-ups | Passed | 3 task cards |
+| Billing | Passed | 2 invoices |
+| Arrival & Companions | Passed | 2 arrival rows |
+| Employees & Shifts | Passed | 6 employee rows |
+| Inventory & Supplies | Passed | 6 stock items and 2 refill requests |
+| Event Ledger | Passed | 3 ledger entries |
+| Reviewer Feedback | Passed | Form fields, submit/clear controls and CSV export control |
 
-The feedback screen is visually clear and exposes useful review categories. Submit-time validation was not tested. Add visible required indicators and accessible labels as a follow-up improvement.
+Additional checks:
+- Sidebar navigation changed the active workspace correctly.
+- Patient registration dialog opened and closed through its X button.
+- Restore demo data control was visible on the workspaces but was not clicked.
+- Reviewer feedback was inspected but not submitted.
+- No runtime or visible layout errors were reported.
+- No writes were performed.
 
-## Fixes committed after the review
+## Automated browser tests
 
-- Restored the missing patient profile modal and close control that halted app initialization.
-- Added a visible **Restore demo data** action for stale or empty browser-local demo storage; it confirms before replacing local demo records and keeps reviewer feedback.
-- Seeded the event ledger with fictional sample activity and added empty-state messages for workforce and inventory tables.
-- Made the Patient Journey selector rebuild from current patient records and refresh after patient registration / saved timeline loading.
-- Added Playwright browser smoke tests for seeded records, navigation, reviewer submission, CSV export, stale-storage recovery and a 390px mobile viewport.
+A Playwright Chromium workflow is now included in `.github/workflows/browser-smoke.yml`. It is designed to test:
+- Seeded rows in Patients, Employees, Inventory, Arrivals, Billing, Tariffs and Event Ledger.
+- Navigation through all main views.
+- Patient registration and deletion using fictional CI data.
+- Patient selector refresh after registration.
+- Reviewer feedback submission and CSV download in an isolated CI browser context.
+- Recovery from deliberately empty localStorage.
+- 390px mobile viewport horizontal overflow.
 
-## Remaining engineering checks
+**CI status must be read from the latest GitHub Actions run.** Earlier test runs failed on test-harness assumptions (first an incorrect fixed patient ID in the deletion assertion); the test was corrected to use the generated ID. Do not interpret a failed test-harness assertion as a live application defect.
 
-1. Confirm the automated Playwright CI run passes, including the 390px mobile horizontal-overflow check and patient CRUD/recovery tests.
-2. Test mobile screen interaction on a real Android device.
-3. Add production backend, authenticated roles, tenant isolation and server-side audit controls before real clinic data is considered.
-4. Keep all public demo data fictional.
+## Remaining checks and production gates
+
+1. Confirm the latest Playwright run passes, including the 390px viewport and CRUD/recovery assertions.
+2. Test touch navigation and all screens on a real Android device.
+3. Add a secure backend, authenticated user accounts, role-based permissions, tenant isolation and server-side audit controls before any real clinic data is used.
+4. Integrate real clinical, pharmacy, procurement, payment and bank systems only after separate validation and approvals.
+5. Complete security, privacy, clinical safety, accessibility and performance testing with qualified reviewers.
 
 ## Limitations
 
-This GitHub Pages demo uses browser-local data and is not a production hospital system. The review did not test authentication, tenant isolation, clinical correctness, payment processing, security, performance or accessibility conformance.
+The public GitHub Pages prototype stores demo records in browser localStorage. It has no production authentication, multi-user synchronisation, tenant isolation, live payment gateway, hospital system integration or tamper-evident audit service. AI and financial workflows shown in the public demo are illustrative, not clinical or financial services. Use fictional data only.
+
+The live review confirms that the visible prototype screens and their seeded demo content work in the tested desktop session. It does **not** certify the application as production-ready or clinically safe.
