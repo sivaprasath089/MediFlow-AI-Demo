@@ -55,13 +55,14 @@ button,input{font-size:inherit}button{min-height:38px;touch-action:manipulation;
 .sidebar{
  background:rgba(7,16,23,.72);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
  border-right:1px solid var(--line);box-shadow:12px 0 50px rgba(0,0,0,.12);
- overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin
+ overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;height:100vh;height:100dvh
 }
 .clinic,.help,.nav button.active,.nav button:hover{
  background:linear-gradient(135deg,rgba(150,226,224,.13),rgba(255,255,255,.025));
  border-color:var(--line-hi);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)
 }
 .nav button{min-height:42px;border-radius:12px}
+.sidebar>*{flex-shrink:0}
 main{min-width:0}
 .topbar{
  background:rgba(8,17,24,.62);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
