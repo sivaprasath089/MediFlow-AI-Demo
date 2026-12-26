@@ -17,7 +17,8 @@ The first review exposed a critical initialization failure and a separate naviga
 2. **Broken SPA navigation selector:** the `go()` function called `.forEach()` on the single element returned by `$()`, instead of using `$$()` to retrieve all matching view and navigation nodes. The handler now iterates the correct node lists.
 3. **Stale/empty local demo storage:** added a visible **Restore demo data** control. It asks for confirmation before replacing browser-local demo records and deliberately preserves reviewer feedback.
 4. **Patient journey selector:** it now refreshes from the patient directory when the list is rendered and after saved journey data is loaded.
-5. **Demo visibility:** seeded the event ledger with fictional sample events and added explicit empty-state messages for workforce and inventory lists.
+5. **Duplicate patient ID generation:** the automated CRUD test exposed an over-escaped sequence parser that could reuse an existing demo ID. ID generation now derives the numeric suffix from the current patient IDs; the test verifies the newly created record is available in the journey selector and can be deleted.
+6. **Demo visibility:** seeded the event ledger with fictional sample events and added explicit empty-state messages for workforce and inventory lists.
 
 ## Post-fix live browser verification
 
@@ -60,11 +61,10 @@ A Playwright Chromium workflow is now included in `.github/workflows/browser-smo
 
 ## Remaining checks and production gates
 
-1. Confirm the latest Playwright run passes, including the 390px viewport and CRUD/recovery assertions.
-2. Test touch navigation and all screens on a real Android device.
-3. Add a secure backend, authenticated user accounts, role-based permissions, tenant isolation and server-side audit controls before any real clinic data is used.
-4. Integrate real clinical, pharmacy, procurement, payment and bank systems only after separate validation and approvals.
-5. Complete security, privacy, clinical safety, accessibility and performance testing with qualified reviewers.
+1. Test touch navigation and all screens on a real Android device; the CI viewport check is not a substitute for device testing.
+2. Add a secure backend, authenticated user accounts, role-based permissions, tenant isolation and server-side audit controls before any real clinic data is used.
+3. Integrate real clinical, pharmacy, procurement, payment and bank systems only after separate validation and approvals.
+4. Complete security, privacy, clinical safety, accessibility and performance testing with qualified reviewers.
 
 ## Limitations
 
