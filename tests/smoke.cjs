@@ -29,6 +29,17 @@ const assert = require("node:assert/strict");
       await assert.doesNotReject(() => page.locator(`#${view}.active`).waitFor({ state: "visible", timeout: 3000 }));
     }
 
+    // Browser/Android back should traverse the in-app view history; Home shortcut returns to Command Center.
+    await page.locator('[data-view="patients"]').click();
+    await page.locator('[data-view="billing"]').click();
+    await page.goBack();
+    await page.locator("#patients.active").waitFor({ state: "visible" });
+    await page.goBack();
+    await page.locator("#overview.active").waitFor({ state: "visible" });
+    await page.locator('[data-view="inventory"]').click();
+    await page.locator("#homeShortcut").click();
+    await page.locator("#overview.active").waitFor({ state: "visible" });
+
     // Verify patient modal, create/edit-capable form wiring, and journey selector refresh.
     await page.locator('[data-view="patients"]').click();
     await page.locator("#addPatient").click();
