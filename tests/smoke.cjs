@@ -29,6 +29,19 @@ const assert = require("node:assert/strict");
       await assert.doesNotReject(() => page.locator(`#${view}.active`).waitFor({ state: "visible", timeout: 3000 }));
     }
 
+    // Verify patient modal, create/edit-capable form wiring, and journey selector refresh.
+    await page.locator('[data-view="patients"]').click();
+    await page.locator("#addPatient").click();
+    await page.locator("#patientModal.open").waitFor({ state: "visible" });
+    await page.locator('#patientForm input[name="name"]').fill("CI Test Patient");
+    await page.locator('#patientForm input[name="phone"]').fill("9000000099");
+    await page.locator('#patientForm button[type="submit"]').click();
+    assert.equal(await page.locator("#patientRows tr").count(), 6, "new patient should appear in the register");
+    assert.ok(await page.locator('#journeyPatient option[value="DEMO-P006"]').count(), "new patient should appear in the journey selector");
+    page.once("dialog", dialog => dialog.accept());
+    await page.locator('[data-pdel="DEMO-P006"]').click();
+    assert.equal(await page.locator("#patientRows tr").count(), 5, "test patient should be removable");
+
     await page.locator('[data-view="reviews"]').click();
     await page.locator("#reviewRole").selectOption({ label: "Developer / tester" });
     await page.locator("#reviewModule").selectOption({ label: "Overall experience" });
