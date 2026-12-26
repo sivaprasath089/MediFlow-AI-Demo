@@ -205,6 +205,15 @@ td{border-color:rgba(255,255,255,.07)}
 .review-warning{font-size:9px;color:#e9c58e;line-height:1.5;padding:10px;border:1px solid #e9c58e33;background:#e9c58e0b;border-radius:10px}
 @media(max-width:700px){.topbar{gap:8px;padding:0 12px}.topbar .demo{display:none}#restoreDemoData{padding:8px 9px;font-size:9px;white-space:nowrap}.crumb{font-size:9px}}@media(max-width:850px){.review-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.review-form .form-row{grid-template-columns:1fr}}
+
+/* Keep the fixed navigation panel's vertical scroll independent from the page. */
+.sidebar{
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  scrollbar-gutter:stable;
+}
 </style></head><body>
 <aside class="sidebar" id="sidebar"><div class="brand"><div class="mark">M</div><div><b>MediFlow AI</b><small>HEALTHCARE OPERATING SYSTEM</small></div></div><div class="clinic"><span class="avatar">SF</span><div><b>Sunrise Family Clinic</b><small>Fictional demo workspace</small></div></div><p class="nav-label">WORKSPACE</p><nav class="nav"><button class="active" data-view="overview"><span>◫</span>Command Center</button><button data-view="patients"><span>♙</span>Patients</button><button data-view="journey"><span>↗</span>Patient journey</button><button data-view="appointments"><span>▦</span>Appointments <i class="count">5</i></button><button data-view="tasks"><span>✳</span>Tasks & follow-ups <i class="count">3</i></button></nav><p class="nav-label" style="margin-top:24px">MANAGE</p><nav class="nav"><button data-view="billing"><span>▤</span>Billing</button><button data-view="doctors"><span>⚕</span>Doctors</button><button data-view="arrival"><span>♧</span>Arrival & companions</button><button data-view="employees"><span>♙</span>Employees & shifts</button><button data-view="inventory"><span>▦</span>Inventory & supplies</button><button data-view="ledger"><span>≋</span>Event ledger</button><button data-view="reviews"><span>★</span>Reviewer feedback</button></nav><div class="bottom"><div class="help"><b>✦ Your clinic, in sync</b><p>See what needs attention and coordinate the next approved action.</p><button id="tour">Explore workspace ↗</button></div><div class="user"><span class="avatar">AR</span><span><b>Asha Raman</b><small>Clinic Admin · Demo</small></span></div></div></aside>
 <main><header class="topbar"><button class="menu" id="menu">☰</button><div class="crumb">Workspace&nbsp; / &nbsp;<b id="crumb">Command Center</b></div><span class="demo"><i></i>Fictional demo data</span><button class="btn quiet" id="restoreDemoData" type="button" title="Restore fictional sample records on this device">↻ Restore demo data</button></header><div class="content">
