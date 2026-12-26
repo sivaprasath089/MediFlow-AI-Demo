@@ -36,7 +36,7 @@ const assert = require("node:assert/strict");
     await page.locator('[data-view="billing"]').click();
     await page.goBack();
     await page.locator("#patients.active").waitFor({ state: "visible" });
-    await page.goBack();
+    await page.locator("#homeShortcut").click();
     await page.locator("#overview.active").waitFor({ state: "visible" });
     await page.locator('[data-view="inventory"]').click();
     await page.locator("#homeShortcut").click();
