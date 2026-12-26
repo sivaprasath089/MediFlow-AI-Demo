@@ -75,6 +75,7 @@ const assert = require("node:assert/strict");
     const openingCentral = await page.evaluate(() => {
       const item = stockItems.find(x => x.id === "STK-001");
       item.expiry = "2020-01";
+      renderStock();
       return item.central;
     });
     await page.locator("#stockRows").getByText("Expired · blocked").waitFor({ state: "visible" });
