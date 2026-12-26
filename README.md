@@ -38,3 +38,8 @@ Clear this site's browser storage to reset the local demo records. This removes 
 ## Product vision
 
 MediFlow AI aims to connect the complete hospital journey through a Healthcare Command Center and a Complete Hospital Event Ledger. See the [private project repository](https://github.com/sivaprasath089/MediFlow-AI) for the full architecture, security principles, product vision and phased roadmap.
+
+## Automated quality checks
+
+- [Browser smoke tests](.github/workflows/browser-smoke.yml) run in Chromium on every push and pull request. They cover seeded module data, navigation, reviewer feedback submission/export, stale local-data recovery and a narrow mobile viewport.
+- [Latest live QA report](docs/live-qa-report.md) records observed issues, confirmed fixes and remaining production limitations.
