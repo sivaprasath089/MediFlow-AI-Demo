@@ -1,0 +1,36 @@
+# MediFlow AI Demo
+
+A mobile-responsive, fictional-data prototype for the MediFlow AI hospital operations vision.
+
+**Live demo:** https://sivaprasath089.github.io/MediFlow-AI-Demo/
+
+## Demo modules
+
+- **Healthcare Command Center:** overview of demo clinic activity and tasks.
+- **Patients:** register, search, view, edit and delete fictional patient profiles.
+- **Patient Journey:** inspect illustrative patient timeline events.
+- **Appointments:** review and confirm demo bookings; create a demo appointment.
+- **Tasks & follow-ups:** add, approve, reject and complete demo workflow tasks.
+- **Arrival & companions:** record who accompanied a patient, their relationship, attending staff and current location/status.
+- **Employees & shifts:** view a fictional employee directory and add demo staff entries.
+- **Inventory & supplies:** review central and department-level balances for medicines and consumables, add catalogue items, transfer stock and request emergency refills.
+- **Event ledger:** review and export local demo events.
+
+## Important limitations
+
+This is a prototype, not a production hospital information system.
+
+- Use fictional data only. Never enter real patient, employee, clinical or financial information.
+- Demo records are stored in browser localStorage and are not shared across devices or users.
+- No production authentication, backend, tenant isolation, clinical decision support, pharmacy integration, purchasing, payment gateway or bank reconciliation is connected.
+- The activity ledger is a local demonstration and is not tamper-proof.
+- Staff credentials and stock data are illustrative and not verified.
+- Companion presence does not grant access to confidential patient information.
+
+## Local data reset
+
+Clear this site's browser storage to reset the local demo records. This removes demo data only from that browser/device.
+
+## Product vision
+
+MediFlow AI aims to connect the complete hospital journey through a Healthcare Command Center and a Complete Hospital Event Ledger. See the [private project repository](https://github.com/sivaprasath089/MediFlow-AI) for the full architecture, security principles, product vision and phased roadmap.
