@@ -203,11 +203,11 @@ td{border-color:rgba(255,255,255,.07)}
 .review-entry p{color:#a9bbc0;font-size:10px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 .review-stars{color:#f1c58c;letter-spacing:2px}
 .review-warning{font-size:9px;color:#e9c58e;line-height:1.5;padding:10px;border:1px solid #e9c58e33;background:#e9c58e0b;border-radius:10px}
-@media(max-width:850px){.review-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.topbar{gap:8px;padding:0 12px}.topbar .demo{display:none}#restoreDemoData{padding:8px 9px;font-size:9px;white-space:nowrap}.crumb{font-size:9px}}@media(max-width:850px){.review-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.review-form .form-row{grid-template-columns:1fr}}
 </style></head><body>
 <aside class="sidebar" id="sidebar"><div class="brand"><div class="mark">M</div><div><b>MediFlow AI</b><small>HEALTHCARE OPERATING SYSTEM</small></div></div><div class="clinic"><span class="avatar">SF</span><div><b>Sunrise Family Clinic</b><small>Fictional demo workspace</small></div></div><p class="nav-label">WORKSPACE</p><nav class="nav"><button class="active" data-view="overview"><span>◫</span>Command Center</button><button data-view="patients"><span>♙</span>Patients</button><button data-view="journey"><span>↗</span>Patient journey</button><button data-view="appointments"><span>▦</span>Appointments <i class="count">5</i></button><button data-view="tasks"><span>✳</span>Tasks & follow-ups <i class="count">3</i></button></nav><p class="nav-label" style="margin-top:24px">MANAGE</p><nav class="nav"><button data-view="billing"><span>▤</span>Billing</button><button data-view="doctors"><span>⚕</span>Doctors</button><button data-view="arrival"><span>♧</span>Arrival & companions</button><button data-view="employees"><span>♙</span>Employees & shifts</button><button data-view="inventory"><span>▦</span>Inventory & supplies</button><button data-view="ledger"><span>≋</span>Event ledger</button><button data-view="reviews"><span>★</span>Reviewer feedback</button></nav><div class="bottom"><div class="help"><b>✦ Your clinic, in sync</b><p>See what needs attention and coordinate the next approved action.</p><button id="tour">Explore workspace ↗</button></div><div class="user"><span class="avatar">AR</span><span><b>Asha Raman</b><small>Clinic Admin · Demo</small></span></div></div></aside>
-<main><header class="topbar"><button class="menu" id="menu">☰</button><div class="crumb">Workspace&nbsp; / &nbsp;<b id="crumb">Command Center</b></div><span class="demo"><i></i>Fictional demo data</span></header><div class="content">
+<main><header class="topbar"><button class="menu" id="menu">☰</button><div class="crumb">Workspace&nbsp; / &nbsp;<b id="crumb">Command Center</b></div><span class="demo"><i></i>Fictional demo data</span><button class="btn quiet" id="restoreDemoData" type="button" title="Restore fictional sample records on this device">↻ Restore demo data</button></header><div class="content">
 <section class="view active" id="overview"><div class="welcome"><div><p class="eyebrow">SATURDAY, 26 DECEMBER 2026 · CLINIC OVERVIEW</p><h1>Good afternoon, Asha <span style="color:#9ce7dc">✦</span></h1><p class="sub">Here's what needs your attention today.</p></div><div class="actions"><button class="btn quiet" id="export">↓ Export report</button><button class="btn primary" id="newAppointment">＋ New appointment</button></div></div>
 <div class="metrics"><article class="metric"><div class="metrichead">Today's appointments <span class="mi">▦</span></div><div class="num">48</div><div class="foot"><span class="up">↗ 12%</span>vs. last Friday</div></article><article class="metric"><div class="metrichead">Completed visits <span class="mi">✓</span></div><div class="num">36</div><div class="foot"><span class="up">75%</span>of today's schedule</div></article><article class="metric"><div class="metrichead">Pending attention <span class="mi">◷</span></div><div class="num" id="pendingMetric">7</div><div class="foot">Across 3 workflows</div></article><article class="metric"><div class="metrichead">Collections today <span class="mi">₹</span></div><div class="num">₹24,500</div><div class="foot"><span class="up">↗ 8.4%</span>vs. last Friday</div></article></div>
 <div class="columns"><section class="panel"><div class="panelhead"><div><p class="eyebrow">WHAT NEEDS ATTENTION</p><h2>Priority action queue <span class="badge">3</span></h2></div><button class="link" data-goto="tasks">View all →</button></div><div class="queue"><span class="symbol">!</span><div class="qcopy"><b>Unconfirmed appointments</b><p>5 appointments are awaiting confirmation.</p><small>Reception · Scheduling</small></div><button class="review" data-goto="appointments">Review →</button></div><div class="queue"><span class="symbol">◷</span><div class="qcopy"><b>Overdue follow-ups</b><p>3 follow-ups have passed their due date.</p><small>Care coordination</small></div><button class="review" data-goto="tasks">Review →</button></div><div class="queue"><span class="symbol">₹</span><div class="qcopy"><b>Pending invoice balance</b><p>2 invoices need a payment status check.</p><small>Billing · Finance</small></div><button class="review" data-goto="billing">Review →</button></div></section>
@@ -415,9 +415,63 @@ function transferStock(){let id=prompt("Stock item ID (e.g. STK-002):");if(!id)r
 function requestRefill(){let id=prompt("Stock item ID requiring refill:");if(!id)return;let s=stockItems.find(x=>x.id.toUpperCase()===id.trim().toUpperCase());if(!s){toast("Stock item not found");return}let qty=Number(prompt("Quantity required:","25"));if(!Number.isInteger(qty)||qty<=0){toast("Enter a valid quantity");return}let dept=prompt("Requesting department:","Emergency");if(!dept)return;refillRequests.unshift({item:s.name,qty,dept,priority:"Emergency",status:"Awaiting approval"});storeDemo("mediflow_demo_refills_v1",refillRequests);renderStock();addLedgerEvent("Emergency refill requested",qty+" "+s.unit+" of "+s.name+" for "+dept,"Awaiting approval");toast("Refill request created for human approval")}
 function exportEventLedger(){let rows=[["Time","Event","Detail","Actor","Outcome"],...eventLedger.map(x=>[x.time,x.event,x.detail,x.actor,x.outcome])];let csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\n");let url=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));let a=document.createElement("a");a.href=url;a.download="mediflow-demo-event-ledger.csv";a.click();URL.revokeObjectURL(url);toast("Demo event log exported")}
 
+
+/* Demo recovery: preserve reviewer data; restore only fictional workspace records. */
+const demoSeedData={
+ patients:JSON.parse(JSON.stringify(patients)),
+ appointments:JSON.parse(JSON.stringify(appointments)),
+ tasks:JSON.parse(JSON.stringify(tasks)),
+ journeyEvents:JSON.parse(JSON.stringify(journeyEvents)),
+ invoices:JSON.parse(JSON.stringify(demoInvoices)),
+ staff:JSON.parse(JSON.stringify(staffDirectory)),
+ arrivals:JSON.parse(JSON.stringify(arrivals)),
+ stock:JSON.parse(JSON.stringify(stockItems)),
+ refills:JSON.parse(JSON.stringify(refillRequests)),
+ ledger:[
+  {time:"26 Dec 2026 · 09:12",event:"Patient arrival recorded",detail:"Kavya Nair · DEMO-P001 · OPD reception",actor:"Meena Raj · Nurse (Demo)",outcome:"Recorded",id:"EVT-DEMO-001"},
+  {time:"26 Dec 2026 · 10:05",event:"Stock transfer recorded",detail:"Sterile examination gloves · Central Store to Nursing",actor:"Ravi Selvam · Store Officer (Demo)",outcome:"Demo transfer",id:"EVT-DEMO-002"},
+  {time:"26 Dec 2026 · 11:20",event:"Invoice reconciled",detail:"INV-DEMO-001 · Simulated payment complete",actor:"Arjun Kumar · Finance (Demo)",outcome:"Simulated",id:"EVT-DEMO-003"}
+ ]
+};
+function renderJourneyOptions(){
+ const select=$("#journeyPatient");if(!select)return;
+ const current=select.value;
+ select.innerHTML=patients.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' · '+esc(p.id)+'</option>').join("");
+ if(patients.some(p=>p.id===current))select.value=current;
+}
+function restoreDemoData(){
+ if(!window.confirm("Restore fictional sample records? This replaces locally changed demo records on this device. Reviewer feedback is kept."))return;
+ const replace=(target,source)=>target.splice(0,target.length,...JSON.parse(JSON.stringify(source)));
+ replace(patients,demoSeedData.patients);
+ replace(appointments,demoSeedData.appointments);
+ replace(tasks,demoSeedData.tasks);
+ replace(demoInvoices,demoSeedData.invoices);
+ replace(staffDirectory,demoSeedData.staff);
+ replace(arrivals,demoSeedData.arrivals);
+ replace(stockItems,demoSeedData.stock);
+ replace(refillRequests,demoSeedData.refills);
+ replace(eventLedger,demoSeedData.ledger);
+ Object.keys(journeyEvents).forEach(k=>delete journeyEvents[k]);
+ Object.assign(journeyEvents,JSON.parse(JSON.stringify(demoSeedData.journeyEvents)));
+ savePatients();
+ storeDemo("mediflow_demo_invoices_v1",demoInvoices);
+ storeDemo("mediflow_demo_staff_v1",staffDirectory);
+ storeDemo("mediflow_demo_arrivals_v1",arrivals);
+ storeDemo("mediflow_demo_stock_v1",stockItems);
+ storeDemo("mediflow_demo_refills_v1",refillRequests);
+ storeDemo("mediflow_demo_journey_v1",journeyEvents);
+ storeDemo("mediflow_demo_event_ledger_v1",eventLedger);
+ renderPatients($("#patientSearch")?.value||"");
+ renderAppointments();renderTasks();renderJourneyOptions();renderJourney();
+ renderBilling();renderEmployees();renderStock();renderArrivals();renderLedger();
+ toast("Fictional demo records restored");
+}
+
 loadPatients();renderPatients();renderAppointments();renderTasks();renderJourney();
+renderJourneyOptions();
 eventLedger.push(...loadDemo("mediflow_demo_event_ledger_v1",[]));demoInvoices.splice(0,demoInvoices.length,...loadDemo("mediflow_demo_invoices_v1",demoInvoices));staffDirectory.splice(0,staffDirectory.length,...loadDemo("mediflow_demo_staff_v1",staffDirectory));arrivals.splice(0,arrivals.length,...loadDemo("mediflow_demo_arrivals_v1",arrivals));stockItems.splice(0,stockItems.length,...loadDemo("mediflow_demo_stock_v1",stockItems));refillRequests.splice(0,refillRequests.length,...loadDemo("mediflow_demo_refills_v1",refillRequests));renderEmployees();renderStock();renderArrivals();renderLedger();
 renderBilling();$("#newInvoice").onclick=createDemoInvoice;$("#invoiceRows").onclick=e=>{let b=e.target.closest("[data-pay-invoice]");if(b)recordDemoPayment(b.dataset.payInvoice)};try{const savedJourney=JSON.parse(localStorage.getItem("mediflow_demo_journey_v1")||"null");if(savedJourney&&typeof savedJourney==="object")Object.assign(journeyEvents,savedJourney)}catch(e){}$("#recordCareEvent").onclick=recordCareEvent;$("#recordArrival").onclick=recordArrival;$("#addEmployee").onclick=addEmployee;$("#addStock").onclick=addStock;$("#stockTransfer").onclick=transferStock;$("#requestRefill").onclick=requestRefill;$("#exportLedger").onclick=exportEventLedger;
+$("#restoreDemoData").onclick=restoreDemoData;
 
 /* Reviewer feedback: local-only prototype storage */
 const reviewStoreKey="mediflow_demo_reviewer_feedback_v1";
