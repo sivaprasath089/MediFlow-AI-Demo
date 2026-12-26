@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
   const browser = await chromium.launch({ headless: true });
   const errors = [];
   try {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, hasTouch: true });
     const page = await context.newPage();
     page.on("pageerror", error => errors.push("pageerror: "+error.message));
     page.on("console", message => { if (message.type() === "error") errors.push("console: "+message.text()); });
@@ -101,8 +101,18 @@ const assert = require("node:assert/strict");
 
     // Mobile layout smoke check: page itself must not overflow horizontally.
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.locator("#menu").click();
+    await page.locator("#menu").tap();
     await page.locator("#sidebar.open").waitFor({ state: "visible" });
+    await page.locator('[data-view="patients"]').tap();
+    await page.locator("#patients.active").waitFor({ state: "visible" });
+    await page.locator("#sidebar:not(.open)").waitFor({ state: "visible" });
+    await page.locator("#homeShortcut").tap();
+    await page.locator("#overview.active").waitFor({ state: "visible" });
+    await page.locator("#menu").tap();
+    await page.locator('[data-view="inventory"]').tap();
+    await page.locator("#inventory.active").waitFor({ state: "visible" });
+    await page.locator("#homeShortcut").tap();
+    await page.locator("#overview.active").waitFor({ state: "visible" });
 
     // A short viewport forces the fixed side navigation to scroll. Its wheel
     // gestures must stay inside the panel rather than moving the live page.
