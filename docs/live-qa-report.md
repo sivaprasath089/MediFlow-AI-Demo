@@ -57,7 +57,7 @@ A Playwright Chromium workflow is now included in `.github/workflows/browser-smo
 - Recovery from deliberately empty localStorage.
 - 390px mobile viewport horizontal overflow.
 
-**Latest automated browser suite: PASSED.** GitHub Actions run [51962172272](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/51962172272) completed successfully. Playwright Chromium verified desktop at 1440×1000 and mobile at 390×844. It passed seeded record rendering, navigation, patient registration/deletion and journey selector refresh, reviewer feedback submission and CSV export, empty-localStorage recovery, and mobile horizontal-overflow checks. The test reported zero browser runtime errors.
+**Latest automated browser suite: PASSED.** GitHub Actions run [51962554283](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/51962554283) completed successfully. Playwright Chromium verified desktop at 1440×1000 and mobile at 390×844. It passed seeded record rendering, desktop navigation, patient registration/deletion and journey selector refresh, reviewer feedback submission and CSV export, empty-localStorage recovery, mobile menu navigation and mobile horizontal-overflow checks. The test reported zero browser runtime errors.
 
 ## Remaining checks and production gates
 
