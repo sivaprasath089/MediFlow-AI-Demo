@@ -187,8 +187,26 @@ td{border-color:rgba(255,255,255,.07)}
 /* MediFlow AI Phase 1.5 demo modules */
 .pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:10px 0 22px}.pagehead h1{margin:3px 0 7px}.pagehead .sub{max-width:760px}.tablewrap{overflow:auto;width:100%}.tablewrap table{min-width:760px;width:100%;border-collapse:collapse}.tablewrap th,.tablewrap td{padding:12px 10px;text-align:left;border-bottom:1px solid var(--line);font-size:12px}.tablewrap th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.7px}.tablewrap td{color:var(--text)}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.panelhead h2{margin:0 0 4px}.panelhead .sub{margin:0}.mini-tag{display:inline-block;padding:4px 7px;border-radius:20px;background:#ffffff0c;color:var(--cyan);font-size:10px}.stock-low{color:var(--amber)}.stock-ok{color:var(--green)}.personline{display:flex;align-items:center;gap:8px}.personline i{font-style:normal;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#ffffff12;color:var(--cyan)}.empty-row{text-align:center!important;color:var(--muted)!important;padding:22px!important}
 @media(max-width:760px){.pagehead{display:block}.pagehead>.btn{margin-top:12px}.panelhead{align-items:flex-start;flex-direction:column}.tablewrap table{min-width:720px}}
+
+/* Reviewer feedback workspace */
+.review-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:14px}
+.review-form{display:grid;gap:12px}
+.review-form label{display:grid;gap:6px;color:#a8c1c7;font-size:10px}
+.review-form input,.review-form select,.review-form textarea{width:100%;min-width:0;background:rgba(3,12,18,.48);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px;font:inherit;font-size:12px}
+.review-form textarea{min-height:105px;resize:vertical}
+.review-form select option{background:#13232d;color:#effafa}
+.review-form .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.review-list{display:grid;gap:9px;max-height:620px;overflow:auto}
+.review-entry{padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.035)}
+.review-entry header{display:flex;justify-content:space-between;gap:10px;color:#9eb9bd;font-size:9px}
+.review-entry b{color:#e8f7f5;font-size:11px}
+.review-entry p{color:#a9bbc0;font-size:10px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.review-stars{color:#f1c58c;letter-spacing:2px}
+.review-warning{font-size:9px;color:#e9c58e;line-height:1.5;padding:10px;border:1px solid #e9c58e33;background:#e9c58e0b;border-radius:10px}
+@media(max-width:850px){.review-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.review-form .form-row{grid-template-columns:1fr}}
 </style></head><body>
-<aside class="sidebar" id="sidebar"><div class="brand"><div class="mark">M</div><div><b>MediFlow AI</b><small>HEALTHCARE OPERATING SYSTEM</small></div></div><div class="clinic"><span class="avatar">SF</span><div><b>Sunrise Family Clinic</b><small>Fictional demo workspace</small></div></div><p class="nav-label">WORKSPACE</p><nav class="nav"><button class="active" data-view="overview"><span>◫</span>Command Center</button><button data-view="patients"><span>♙</span>Patients</button><button data-view="journey"><span>↗</span>Patient journey</button><button data-view="appointments"><span>▦</span>Appointments <i class="count">5</i></button><button data-view="tasks"><span>✳</span>Tasks & follow-ups <i class="count">3</i></button></nav><p class="nav-label" style="margin-top:24px">MANAGE</p><nav class="nav"><button data-view="billing"><span>▤</span>Billing</button><button data-view="doctors"><span>⚕</span>Doctors</button><button data-view="arrival"><span>♧</span>Arrival & companions</button><button data-view="employees"><span>♙</span>Employees & shifts</button><button data-view="inventory"><span>▦</span>Inventory & supplies</button><button data-view="ledger"><span>≋</span>Event ledger</button></nav><div class="bottom"><div class="help"><b>✦ Your clinic, in sync</b><p>See what needs attention and coordinate the next approved action.</p><button id="tour">Explore workspace ↗</button></div><div class="user"><span class="avatar">AR</span><span><b>Asha Raman</b><small>Clinic Admin · Demo</small></span></div></div></aside>
+<aside class="sidebar" id="sidebar"><div class="brand"><div class="mark">M</div><div><b>MediFlow AI</b><small>HEALTHCARE OPERATING SYSTEM</small></div></div><div class="clinic"><span class="avatar">SF</span><div><b>Sunrise Family Clinic</b><small>Fictional demo workspace</small></div></div><p class="nav-label">WORKSPACE</p><nav class="nav"><button class="active" data-view="overview"><span>◫</span>Command Center</button><button data-view="patients"><span>♙</span>Patients</button><button data-view="journey"><span>↗</span>Patient journey</button><button data-view="appointments"><span>▦</span>Appointments <i class="count">5</i></button><button data-view="tasks"><span>✳</span>Tasks & follow-ups <i class="count">3</i></button></nav><p class="nav-label" style="margin-top:24px">MANAGE</p><nav class="nav"><button data-view="billing"><span>▤</span>Billing</button><button data-view="doctors"><span>⚕</span>Doctors</button><button data-view="arrival"><span>♧</span>Arrival & companions</button><button data-view="employees"><span>♙</span>Employees & shifts</button><button data-view="inventory"><span>▦</span>Inventory & supplies</button><button data-view="ledger"><span>≋</span>Event ledger</button><button data-view="reviews"><span>★</span>Reviewer feedback</button></nav><div class="bottom"><div class="help"><b>✦ Your clinic, in sync</b><p>See what needs attention and coordinate the next approved action.</p><button id="tour">Explore workspace ↗</button></div><div class="user"><span class="avatar">AR</span><span><b>Asha Raman</b><small>Clinic Admin · Demo</small></span></div></div></aside>
 <main><header class="topbar"><button class="menu" id="menu">☰</button><div class="crumb">Workspace&nbsp; / &nbsp;<b id="crumb">Command Center</b></div><span class="demo"><i></i>Fictional demo data</span></header><div class="content">
 <section class="view active" id="overview"><div class="welcome"><div><p class="eyebrow">SATURDAY, 26 DECEMBER 2026 · CLINIC OVERVIEW</p><h1>Good afternoon, Asha <span style="color:#9ce7dc">✦</span></h1><p class="sub">Here's what needs your attention today.</p></div><div class="actions"><button class="btn quiet" id="export">↓ Export report</button><button class="btn primary" id="newAppointment">＋ New appointment</button></div></div>
 <div class="metrics"><article class="metric"><div class="metrichead">Today's appointments <span class="mi">▦</span></div><div class="num">48</div><div class="foot"><span class="up">↗ 12%</span>vs. last Friday</div></article><article class="metric"><div class="metrichead">Completed visits <span class="mi">✓</span></div><div class="num">36</div><div class="foot"><span class="up">75%</span>of today's schedule</div></article><article class="metric"><div class="metrichead">Pending attention <span class="mi">◷</span></div><div class="num" id="pendingMetric">7</div><div class="foot">Across 3 workflows</div></article><article class="metric"><div class="metrichead">Collections today <span class="mi">₹</span></div><div class="num">₹24,500</div><div class="foot"><span class="up">↗ 8.4%</span>vs. last Friday</div></article></div>
@@ -212,6 +230,39 @@ td{border-color:rgba(255,255,255,.07)}
 <section class="view" id="ledger"><div class="pagehead"><div><p class="eyebrow">COMPLETE HOSPITAL EVENT LEDGER</p><h1>Activity & accountability</h1><p class="sub">A demo activity history showing who did what, when and against which record.</p></div><button class="btn quiet" id="exportLedger">↓ Export event log</button></div><div class="metrics" id="ledgerMetrics"></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>Time</th><th>Event</th><th>Record / detail</th><th>Actor</th><th>Outcome</th></tr></thead><tbody id="ledgerRows"></tbody></table></div></div><p class="sub">This prototype ledger is browser-local and is not tamper-proof or suitable for real clinical records. Production requires authenticated actors, server-side controls and protected audit storage.</p></section>
 
 <section class="view" id="doctors"><div class="pagehead"><div><p class="eyebrow">CARE TEAM</p><h1>Doctors</h1><p class="sub">Doctor directory and availability preview.</p></div></div><div class="taskgrid"><article class="task"><span class="mi">⚕</span><h3>Dr. Kiran Dev</h3><p>General Medicine · Available today</p></article><article class="task"><span class="mi">⚕</span><h3>Dr. S. Priya</h3><p>Family Medicine · Available today</p></article></div></section>
+
+<section class="view" id="reviews">
+ <div class="pagehead"><div><p class="eyebrow">QUALITY & PRODUCT IMPROVEMENT</p><h1>Reviewer Feedback</h1><p class="sub">Help the MediFlow team understand what works, what breaks and what should improve next.</p></div><span class="badge">Local demo feedback</span></div>
+ <div class="metrics" id="reviewMetrics"><article class="metric"><div class="metrichead">Reviews received</div><div class="num" id="reviewTotal">0</div><div class="foot">Saved on this device only</div></article><article class="metric"><div class="metrichead">Average rating</div><div class="num" id="reviewAverage">—</div><div class="foot">Overall reviewer score</div></article></div>
+ <div class="review-grid">
+  <section class="panel">
+   <div class="panelhead"><div><p class="eyebrow">SUBMIT A REVIEW</p><h2>Tell us what you experienced</h2></div><span class="badge">1–5 stars</span></div>
+   <form class="review-form" id="reviewForm">
+    <div class="form-row">
+     <label>Reviewer role<select id="reviewRole" required><option value="">Choose role</option><option>Project reviewer</option><option>Healthcare professional</option><option>Developer / tester</option><option>Student</option><option>Other</option></select></label>
+     <label>Module reviewed<select id="reviewModule" required><option value="">Choose module</option><option>Command Center</option><option>Patient Management</option><option>Patient Journey</option><option>Arrival & Companions</option><option>Appointments</option><option>Employees & Shifts</option><option>Inventory & Supplies</option><option>Billing</option><option>Event Ledger</option><option>Overall experience</option></select></label>
+    </div>
+    <div class="form-row">
+     <label>Overall rating<select id="reviewRating" required><option value="">Select rating</option><option value="5">5 — Excellent</option><option value="4">4 — Good</option><option value="3">3 — Average</option><option value="2">2 — Needs improvement</option><option value="1">1 — Poor</option></select></label>
+     <label>Feedback type<select id="reviewType" required><option>General feedback</option><option>Bug report</option><option>Usability issue</option><option>Accessibility issue</option><option>Feature request</option><option>Security concern</option></select></label>
+    </div>
+    <label>What did you notice? <textarea id="reviewMessage" required maxlength="1500" placeholder="Describe the experience, issue or suggestion. Please do not include real patient or employee information."></textarea></label>
+    <label>Steps to reproduce (optional) <textarea id="reviewSteps" maxlength="1000" placeholder="1. Open a module… 2. Tap a control… 3. Describe what happened…"></textarea></label>
+    <div class="form-row">
+     <label>Severity (for bugs)<select id="reviewSeverity"><option>Not applicable</option><option>Low</option><option>Medium</option><option>High</option><option>Critical — demo blocker</option></select></label>
+     <label>Device used<select id="reviewDevice"><option>Android phone</option><option>iPhone</option><option>Tablet</option><option>Desktop / laptop</option><option>Other</option></select></label>
+    </div>
+    <div class="review-warning">Prototype notice: feedback is saved only in this browser's local storage. It is not sent to the project team or shared across devices. Use fictional examples only; never enter patient records, medical details, passwords or other confidential information.</div>
+    <div class="actions"><button class="btn primary" type="submit">Submit feedback</button><button class="btn quiet" type="reset">Clear form</button></div>
+   </form>
+  </section>
+  <section class="panel">
+   <div class="panelhead"><div><p class="eyebrow">REVIEW INBOX</p><h2>Feedback on this device</h2></div><button class="btn quiet" id="exportReviews" type="button">Export CSV</button></div>
+   <div class="review-list" id="reviewList"><p class="sub">No feedback submitted yet.</p></div>
+   <p class="note">Export a CSV and share it with the project team during the review. Clearing browser storage removes these local entries.</p>
+  </section>
+ </div>
+</section>
 </div></main><div id="toasts" aria-live="polite"></div>
 <script>
 const patients=[{id:"DEMO-P001",name:"Kavya Nair",phone:"9000000001",last:"24 Dec 2026",next:"Today · 3:30 PM"},{id:"DEMO-P002",name:"Rohan Iyer",phone:"9000000002",last:"22 Dec 2026",next:"Today · 4:00 PM"},{id:"DEMO-P003",name:"Nila Das",phone:"9000000003",last:"19 Dec 2026",next:"Not scheduled"},{id:"DEMO-P004",name:"Aditya Sen",phone:"9000000004",last:"18 Dec 2026",next:"Tomorrow · 10:00 AM"},{id:"DEMO-P005",name:"Tara Menon",phone:"9000000005",last:"12 Dec 2026",next:"Not scheduled"}];
@@ -367,4 +418,39 @@ function exportEventLedger(){let rows=[["Time","Event","Detail","Actor","Outcome
 loadPatients();renderPatients();renderAppointments();renderTasks();renderJourney();
 eventLedger.push(...loadDemo("mediflow_demo_event_ledger_v1",[]));demoInvoices.splice(0,demoInvoices.length,...loadDemo("mediflow_demo_invoices_v1",demoInvoices));staffDirectory.splice(0,staffDirectory.length,...loadDemo("mediflow_demo_staff_v1",staffDirectory));arrivals.splice(0,arrivals.length,...loadDemo("mediflow_demo_arrivals_v1",arrivals));stockItems.splice(0,stockItems.length,...loadDemo("mediflow_demo_stock_v1",stockItems));refillRequests.splice(0,refillRequests.length,...loadDemo("mediflow_demo_refills_v1",refillRequests));renderEmployees();renderStock();renderArrivals();renderLedger();
 renderBilling();$("#newInvoice").onclick=createDemoInvoice;$("#invoiceRows").onclick=e=>{let b=e.target.closest("[data-pay-invoice]");if(b)recordDemoPayment(b.dataset.payInvoice)};try{const savedJourney=JSON.parse(localStorage.getItem("mediflow_demo_journey_v1")||"null");if(savedJourney&&typeof savedJourney==="object")Object.assign(journeyEvents,savedJourney)}catch(e){}$("#recordCareEvent").onclick=recordCareEvent;$("#recordArrival").onclick=recordArrival;$("#addEmployee").onclick=addEmployee;$("#addStock").onclick=addStock;$("#stockTransfer").onclick=transferStock;$("#requestRefill").onclick=requestRefill;$("#exportLedger").onclick=exportEventLedger;
+
+/* Reviewer feedback: local-only prototype storage */
+const reviewStoreKey="mediflow_demo_reviewer_feedback_v1";
+let reviewerFeedback=loadDemo(reviewStoreKey,[]);
+function renderReviews(){
+ const total=$("#reviewTotal"),avg=$("#reviewAverage"),list=$("#reviewList");
+ if(!total||!avg||!list)return;
+ total.textContent=reviewerFeedback.length;
+ const average=reviewerFeedback.length?reviewerFeedback.reduce((n,x)=>n+Number(x.rating),0)/reviewerFeedback.length:0;
+ avg.textContent=reviewerFeedback.length?average.toFixed(1)+"/5":"—";
+ list.innerHTML=reviewerFeedback.length?reviewerFeedback.map(x=>'<article class="review-entry"><header><span>'+esc(x.module)+' · '+esc(x.type)+'</span><time>'+esc(x.date)+'</time></header><p class="review-stars">'+("★".repeat(Number(x.rating)))+("☆".repeat(5-Number(x.rating)))+'</p><b>'+esc(x.role)+' · '+esc(x.severity)+'</b><p>'+esc(x.message)+'</p>'+(x.steps?'<p><b>Reproduction:</b> '+esc(x.steps)+'</p>':'')+'<small class="note">'+esc(x.device)+' · '+esc(x.id)+'</small></article>').join(""):'<p class="sub">No feedback submitted yet.</p>';
+}
+function submitReviewerFeedback(event){
+ event.preventDefault();
+ const get=id=>$("#"+id).value.trim();
+ const item={id:"REV-"+Date.now(),date:new Date().toLocaleString(),role:get("reviewRole"),module:get("reviewModule"),rating:Number(get("reviewRating")),type:get("reviewType"),message:get("reviewMessage"),steps:get("reviewSteps"),severity:get("reviewSeverity"),device:get("reviewDevice")};
+ if(!item.role||!item.module||!item.rating||!item.message){toast("Please complete the required review fields");return}
+ reviewerFeedback.unshift(item);
+ storeDemo(reviewStoreKey,reviewerFeedback);
+ renderReviews();
+ addLedgerEvent("Reviewer feedback submitted",item.module+" · "+item.type+" · "+item.rating+"/5","Local demo feedback");
+ $("#reviewForm").reset();
+ toast("Feedback saved on this device");
+}
+function exportReviewerFeedback(){
+ if(!reviewerFeedback.length){toast("No feedback to export");return}
+ const keys=["id","date","role","module","rating","type","message","steps","severity","device"];
+ const rows=[keys,...reviewerFeedback.map(x=>keys.map(k=>x[k]??""))];
+ const csv=rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\n");
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+ const a=document.createElement("a");a.href=url;a.download="mediflow-reviewer-feedback.csv";a.click();URL.revokeObjectURL(url);toast("Reviewer feedback CSV exported");
+}
+$("#reviewForm").addEventListener("submit",submitReviewerFeedback);
+$("#exportReviews").addEventListener("click",exportReviewerFeedback);
+renderReviews();
 </script></body></html>
