@@ -21,13 +21,12 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
-          import re
           html = Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script>", html, re.I)
-          if not scripts:
+          if "<script>" not in html or "</script>" not in html:
               raise SystemExit("No inline script found")
-          Path("/tmp/mediflow-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
-          print(f"Extracted {len(scripts)} inline script block(s)")
+          script = html.split("<script>", 1)[1].split("</script>", 1)[0]
+          Path("/tmp/mediflow-inline.js").write_text(script, encoding="utf-8")
+          print("Extracted inline JavaScript")
           PY
           node --check /tmp/mediflow-inline.js
       - name: Check required demo modules and safety labels
