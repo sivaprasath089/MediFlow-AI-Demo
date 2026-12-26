@@ -84,6 +84,13 @@ const assert = require("node:assert/strict");
     const afterBlockedTransfer = await page.evaluate(() => stockItems.find(x => x.id === "STK-001").central);
     assert.equal(afterBlockedTransfer, openingCentral, "expired stock must not be transferred");
 
+    // Workforce attendance must record check-in and check-out transitions.
+    await page.locator('[data-view="employees"]').click();
+    await page.locator('#employeeRows [data-employee-id="EMP-001"][data-attendance="check-in"]').click();
+    await page.locator('#employeeRows tr').first().getByText("Checked in").waitFor({ state: "visible" });
+    await page.locator('#employeeRows [data-employee-id="EMP-001"][data-attendance="check-out"]').click();
+    await page.locator('#employeeRows tr').first().getByText("Checked out").waitFor({ state: "visible" });
+
     await page.locator('[data-view="reviews"]').click();
     await page.locator("#reviewRole").selectOption({ label: "Developer / tester" });
     await page.locator("#reviewModule").selectOption({ label: "Overall experience" });
