@@ -64,6 +64,18 @@ const assert = require("node:assert/strict");
     const savedAppointment = page.locator("#appointmentRows tr").filter({ hasText: "6:15 PM" });
     await savedAppointment.getByText("Confirmed").waitFor({ state: "visible" });
 
+    // A patient with linked operational records must not be deleted and orphan those links.
+    await page.locator('[data-view="patients"]').click();
+    let linkedDeletePrompted = false;
+    const linkedDeleteHandler = async dialog => { linkedDeletePrompted = true; await dialog.accept(); };
+    page.on("dialog", linkedDeleteHandler);
+    await page.locator('#patientRows [data-pdel="DEMO-P001"]').click();
+    await page.waitForTimeout(100);
+    page.off("dialog", linkedDeleteHandler);
+    assert.equal(linkedDeletePrompted, false, "linked patient deletion should be blocked before confirmation");
+    assert.equal(await page.locator('#patientRows [data-pdel="DEMO-P001"]').count(), 1, "linked patient must remain in the directory");
+    await page.locator("#toasts").getByText(/linked/i).waitFor({ state: "visible" });
+
     // Dynamic patient and journey content must render as text, not executable HTML.
     await page.locator('[data-view="patients"]').click();
     await page.locator("#addPatient").click();
