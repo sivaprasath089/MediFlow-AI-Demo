@@ -139,6 +139,8 @@ const assert = require("node:assert/strict");
     // A short viewport forces the fixed side navigation to scroll. Its wheel
     // gestures must stay inside the panel rather than moving the live page.
     await page.setViewportSize({ width: 390, height: 320 });
+    await page.locator("#menu").tap();
+    await page.locator("#sidebar.open").waitFor({ state: "visible" });
     await page.mouse.move(120, 250);
     await page.mouse.wheel(0, 650);
     await page.waitForTimeout(100);
