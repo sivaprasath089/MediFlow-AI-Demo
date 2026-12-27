@@ -43,6 +43,35 @@ const assert = require("node:assert/strict");
     assert.ok(await page.locator("#appointmentRows tr").count() > 0, "unconfirmed appointment filter should return records");
     await page.locator('[data-filter="All"]').click();
 
+    // New appointment creation and confirmation must survive a reload.
+    const appointmentAnswers = ["Kavya Nair", "6:15 PM"];
+    page.on("dialog", async dialog => { await dialog.accept(appointmentAnswers.shift() ?? ""); });
+    await page.locator("#newAppointment2").click();
+    assert.equal(appointmentAnswers.length, 0, "appointment prompts should be completed");
+    await page.locator('#appointmentRows [data-confirm="DEMO-P001"]').click();
+    await page.reload({ waitUntil: "networkidle" });
+    await page.locator('[data-view="appointments"]').click();
+    const savedAppointment = page.locator("#appointmentRows tr").filter({ hasText: "6:15 PM" });
+    await savedAppointment.getByText("Confirmed").waitFor({ state: "visible" });
+
+    // Dynamic patient and journey content must render as text, not executable HTML.
+    await page.locator('[data-view="patients"]').click();
+    await page.locator("#addPatient").click();
+    await page.locator('#patientForm input[name="name"]').fill('QA <img src=x onerror=window.__xss=1>');
+    await page.locator('#patientForm input[name="phone"]').fill("9000000088");
+    await page.locator('#patientForm button[type="submit"]').click();
+    assert.equal(await page.locator("#patientRows img").count(), 0, "patient input must not create an HTML image element");
+    const xssPatientId = await page.locator("#patientRows [data-pdel]").last().getAttribute("data-pdel");
+    page.once("dialog", dialog => dialog.accept());
+    await page.locator(`#patientRows [data-pdel="${xssPatientId}"]`).click();
+    await page.evaluate(() => {
+      journeyEvents["DEMO-P001"].push({type:"Visit",date:"QA",title:"<img src=x onerror=window.__xss=1>",detail:"<svg onload=window.__xss=1>",state:"Completed"});
+      renderJourney();
+    });
+    assert.equal(await page.locator("#journeyTimeline img, #journeyTimeline svg").count(), 0, "journey data must not create executable HTML elements");
+    assert.equal(await page.evaluate(() => window.__xss), undefined, "untrusted content must not execute");
+    assert.equal(await page.evaluate(() => csvCell("=SUM(1,1)")), "'=SUM(1,1)", "CSV formula-like cells must be neutralised");
+
     // Task assignment, approval and status must persist across a page reload.
     await page.locator('[data-view="tasks"]').click();
     const firstTaskId = await page.locator("#taskGrid [data-reassign]").first().getAttribute("data-reassign");
