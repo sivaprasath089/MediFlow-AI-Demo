@@ -142,18 +142,55 @@ const assert = require("node:assert/strict");
     await page.locator(`#patientRows [data-pdel="${createdPatientId}"]`).click();
     assert.equal(await page.locator("#patientRows tr").count(), 5, "test patient should be removable");
 
-    // A recorded arrival must appear in the same patient's journey and persist in local demo storage.
+    // Arrival must preserve care-team roles, explicit companion-update consent and journey history.
     await page.locator('[data-view="arrival"]').click();
-    const arrivalAnswers = ["DEMO-P001", "QA Companion", "Caregiver", "QA Nurse · Staff Nurse", "Reception → OPD"];
-    page.on("dialog", async dialog => { await dialog.accept(arrivalAnswers.shift() ?? ""); });
+    const qaArrivalAnswers = ["DEMO-P001", "QA Companion", "Caregiver", "QA Nurse", "QA Doctor", "Ward assistant", "Yes", "Reception → OPD"];
+    const qaArrivalDialogHandler = async dialog => {
+      await dialog.accept(qaArrivalAnswers.shift() ?? "");
+      if (qaArrivalAnswers.length === 0) page.off("dialog", qaArrivalDialogHandler);
+    };
+    page.on("dialog", qaArrivalDialogHandler);
     await page.locator("#recordArrival").click();
-    assert.equal(arrivalAnswers.length, 0, "all arrival prompts should be completed");
+    assert.equal(qaArrivalAnswers.length, 0, "all arrival prompts should be completed");
+    const qaArrivalRow = page.locator("#arrivalRows tr").filter({ hasText: "DEMO-P001" });
+    await qaArrivalRow.getByText(/Nurse: QA Nurse/).waitFor({ state: "visible" });
+    await qaArrivalRow.getByText(/Doctor: QA Doctor/).waitFor({ state: "visible" });
+    await qaArrivalRow.getByText("Consent recorded", { exact: true }).waitFor({ state: "visible" });
     await page.locator('[data-view="journey"]').click();
     await page.locator("#journeyPatient").selectOption("DEMO-P001");
     await page.locator("#journeyTimeline").getByText("Patient arrived").waitFor({ state: "visible" });
     assert.match(await page.locator("#journeyTimeline").innerText(), /QA Companion.*Caregiver.*QA Nurse/);
+    assert.match(await page.locator("#journeyTimeline").innerText(), /Companion journey updates consent: Yes/);
     const savedJourney = await page.evaluate(() => JSON.parse(localStorage.getItem("mediflow_demo_journey_v1") || "{}"));
     assert.ok(savedJourney["DEMO-P001"].some(event => event.title === "Patient arrived"), "arrival should persist in patient journey storage");
+
+    // Department transfers remain pending until a receiving staff member explicitly acknowledges them.
+    const transferAnswers = ["Reception", "Ward 2", "Clinical review", "QA Sending Nurse", "QA Receiving Nurse"];
+    const transferDialogHandler = async dialog => {
+      await dialog.accept(transferAnswers.shift() ?? "");
+      if (transferAnswers.length === 0) page.off("dialog", transferDialogHandler);
+    };
+    page.on("dialog", transferDialogHandler);
+    await page.locator("#recordTransfer").click();
+    assert.equal(transferAnswers.length, 0, "all transfer prompts should be completed");
+    await page.locator("#journeyTimeline").getByText("Department transfer requested").waitFor({ state: "visible" });
+    await page.locator("#journeyTimeline").getByText("Pending acknowledgement").waitFor({ state: "visible" });
+    const acknowledgementAnswers = ["1", "QA Receiving Nurse", "Accepted", "Received and responsibility assumed"];
+    const acknowledgementDialogHandler = async dialog => {
+      await dialog.accept(acknowledgementAnswers.shift() ?? "");
+      if (acknowledgementAnswers.length === 0) page.off("dialog", acknowledgementDialogHandler);
+    };
+    page.on("dialog", acknowledgementDialogHandler);
+    await page.locator("#acknowledgeHandover").click();
+    assert.equal(acknowledgementAnswers.length, 0, "all acknowledgement prompts should be completed");
+    await page.locator("#journeyTimeline").getByText("Handover accepted").waitFor({ state: "visible" });
+    const acknowledgedTransfer = page.locator("#journeyTimeline article.timeline-event").filter({ hasText: "Department transfer requested" });
+    await acknowledgedTransfer.getByText("Acknowledged · Accepted", { exact: true }).waitFor({ state: "visible" });
+    await page.locator("#journeyTimeline").getByText("Received and responsibility assumed").waitFor({ state: "visible" });
+    const handoverHistory = await page.evaluate(() => JSON.parse(localStorage.getItem("mediflow_demo_journey_v1") || "{}"));
+    assert.ok(handoverHistory["DEMO-P001"].some(event => event.title === "Department transfer requested" && event.state === "Pending acknowledgement"), "original transfer event must remain immutable");
+    assert.ok(handoverHistory["DEMO-P001"].some(event => event.type === "Handover acknowledgement" && event.state === "Accepted"), "handover acknowledgement must be appended separately");
+
 
     // Expired or quarantined stock must be visibly blocked from transfer.
     await page.locator('[data-view="inventory"]').click();
