@@ -32,9 +32,9 @@ A read-only browser review on 27 December visited all 11 public demo workspaces:
 
 ### Latest automated checks
 
-- **Playwright browser suite: PASSED** — run [#83](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/52047890084). It covers navigation, mobile 390×844 layout and sidebar containment, patient registration/deletion, patient-ID collision avoidance, linked-record deletion protection, appointment creation/confirmation persistence, task assignment/approval persistence, dynamic HTML escaping, CSV formula neutralisation, analytics decline/accept behaviour and allowlisted event queuing.
-- **Static validation: PASSED** — run [#99](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/52047890083).
-- **GitHub Pages deployment: PASSED** — run [#103](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/52047890072).
+- **Playwright browser suite: PASSED** — run [#84](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/52047980991). It covers navigation, mobile 390×844 layout and sidebar containment, patient registration/deletion, patient-ID collision avoidance, linked-record deletion protection, appointment creation/confirmation persistence, task assignment/approval persistence, dynamic HTML escaping, CSV formula neutralisation, analytics decline/accept behaviour and allowlisted event queuing.
+- **Static validation: PASSED** — run [#100](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/52047981001).
+- **GitHub Pages deployment: PASSED** — run [#104](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/52047980990).
 - **Private prototype/analytics syntax and privacy validation: PASSED** — run [#10](https://github.com/sivaprasath089/MediFlow-AI/actions/runs/52047784151).
 
 The analytics acceptance test intercepts the PostHog script and verifies that consent gates SDK initialisation and that allowlisted events are queued. It does not prove that a real event has arrived in the PostHog Activity dashboard; that still requires checking the live project after a consenting browser session.
@@ -86,7 +86,7 @@ A Playwright Chromium workflow is included in `.github/workflows/browser-smoke.y
 - Reviewer feedback submission/CSV export and empty-localStorage recovery.
 - Mobile navigation, 390×844 layout, horizontal overflow and sidebar scroll-container behaviour.
 
-**Latest automated browser suite: PASSED.** GitHub Actions run [#83](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/52047890084) completed successfully. Static validation [#92](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/52047890083) and GitHub Pages deployment [#96](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/52047890072) also passed.
+**Latest automated browser suite: PASSED.** GitHub Actions run [#84](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/52047980991) completed successfully. Static validation [#92](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/52047981001) and GitHub Pages deployment [#96](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/52047980990) also passed.
 
 The private prototype/analytics validation workflow also passed its JavaScript syntax and privacy checks in run [#10](https://github.com/sivaprasath089/MediFlow-AI/actions/runs/52047784151).
 
