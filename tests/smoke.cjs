@@ -214,6 +214,9 @@ const assert = require("node:assert/strict");
     await page.locator("#overview.active").waitFor({ state: "visible" });
 
     // Workspace navigation must support an in-app back action and browser history.
+    // Home navigation closes the mobile drawer, so reopen it before selecting Patients.
+    await page.locator("#menu").tap();
+    await page.locator("#sidebar.open").waitFor({ state: "visible" });
     await page.locator('[data-view="patients"]').tap();
     await page.locator("#patients.active").waitFor({ state: "visible" });
     await page.locator('[data-view="appointments"]').tap();
