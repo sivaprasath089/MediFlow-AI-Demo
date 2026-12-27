@@ -26,6 +26,12 @@ const assert = require("node:assert/strict");
       assert.ok(count >= minimum, `Expected at least ${minimum} ${label}; received ${count}. Runtime diagnostics: ${errors.join(" | ") || "none captured"}`);
     }
 
+    const appointmentRows = await page.locator("#appointmentRows tr").count();
+    assert.equal(Number(await page.locator("#dashboardAppointments").innerText()), appointmentRows,
+      "Command Center appointment total should reflect the actual demo schedule");
+    const collectionsText = await page.locator("#dashboardCollections").innerText();
+    assert.match(collectionsText, /₹[0-9,]+/, "Command Center collections metric should render a demo currency total");
+
     for (const view of ["overview","patients","journey","appointments","tasks","billing","arrival","employees","inventory","ledger","reviews"]) {
       await page.locator(`[data-view="${view}"]`).click();
       await assert.doesNotReject(() => page.locator(`#${view}.active`).waitFor({ state: "visible", timeout: 3000 }));
