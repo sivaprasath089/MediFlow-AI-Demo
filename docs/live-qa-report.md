@@ -1,6 +1,6 @@
 # MediFlow AI Demo — Live QA report
 
-**Review date:** 26 December 2026  
+**Review date:** 27 December 2026  
 **Live URL:** https://sivaprasath089.github.io/MediFlow-AI-Demo/  
 **Latest tested build:** navigation/modal fixes deployed through GitHub Pages  
 **Review scope:** read-only desktop browser review. No patient records, feedback submissions, edits, deletions or exports were performed.
@@ -10,6 +10,34 @@
 **Result: PASS — post-fix live review**
 
 The first review exposed a critical initialization failure and a separate navigation failure. Both were traced to source and corrected. A follow-up live browser review then successfully navigated all ten workspaces, confirmed seeded content was visibly rendered and verified the patient registration modal opens and closes.
+
+## 27 December follow-up code audit
+
+The follow-up audit reviewed the public demo application, its analytics integration, the Playwright suite and the private prototype/analytics source.
+
+### Additional defects corrected
+
+1. **Patient ID collision:** new patient IDs were derived only from the current patient directory. The demo contains historical appointment references for IDs not present in that directory, so a new patient could reuse one of those IDs. Allocation now checks patient, appointment, arrival, invoice and journey-event references before choosing an ID.
+2. **Linked-record deletion:** deleting a patient could leave orphan appointment, arrival, invoice or journey records. The demo now blocks deletion while linked records exist and records the blocked action in the local demo ledger.
+3. **Appointment persistence:** newly created and confirmed appointments now persist in browser-local demo storage and are restored to the fictional baseline by Restore demo data.
+4. **Event-ledger hydration:** saved events now replace the seed state instead of being appended to it, preventing duplicate seed entries after reload.
+5. **Dynamic HTML safety:** patient, appointment, task, journey, ledger and other user-controlled display values are escaped before insertion into HTML in the public demo. The private prototype's patient, appointment, task and journey rendering was hardened as well.
+6. **CSV formula injection:** CSV exports now prefix formula-like cells with an apostrophe before quoting them.
+7. **PostHog bootstrap:** the nested `people.*` stub now initialises its parent queue correctly. Without this, the analytics bootstrap could stop before setting its SDK-ready flag.
+8. **Public demo analytics wiring:** the public GitHub Pages demo now loads the consent-gated analytics module. It tracks only allowlisted workspace names and generic action names; automatic capture, automatic pageviews/pageleave and session replay remain disabled.
+
+### Live browser review
+
+A read-only browser review on 27 December visited all 11 public demo workspaces: Command Center, Patients, Patient Journey, Appointments, Tasks, Billing, Arrival & companions, Employees, Inventory, Event ledger and Reviewer feedback. All 11 rendered; the appointment filters and Home shortcut worked; no visible JavaScript errors or broken controls were observed. The browser session could not resize its viewport, so this live review does not claim a mobile test. No records were created or changed.
+
+### Latest automated checks
+
+- **Playwright browser suite: PASSED** — run [#76](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/52047519116). It covers navigation, mobile 390×844 layout and sidebar containment, patient registration/deletion, patient-ID collision avoidance, linked-record deletion protection, appointment creation/confirmation persistence, task assignment/approval persistence, dynamic HTML escaping, CSV formula neutralisation, analytics decline/accept behaviour and allowlisted event queuing.
+- **Static validation: PASSED** — run [#92](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/52047519142).
+- **GitHub Pages deployment: PASSED** — run [#96](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/52047519160).
+- **Private prototype/analytics syntax and privacy validation: PASSED** — run [#9](https://github.com/sivaprasath089/MediFlow-AI/actions/runs/52047461618).
+
+The analytics acceptance test intercepts the PostHog script and verifies that consent gates SDK initialisation and that allowlisted events are queued. It does not prove that a real event has arrived in the PostHog Activity dashboard; that still requires checking the live project after a consenting browser session.
 
 ## Initial defects found and corrected
 
