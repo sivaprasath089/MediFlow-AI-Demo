@@ -44,9 +44,8 @@ const assert = require("node:assert/strict");
     await page.locator('[data-filter="All"]').click();
 
     // New appointment creation and confirmation must survive a reload.
-    const appointmentAnswers = ["Kavya Nair", "6:15 PM"];
-    page.on("dialog", async dialog => { await dialog.accept(appointmentAnswers.shift() ?? ""); });
-    await page.locator("#newAppointment2").click();
+    page.once("dialog", dialog => dialog.accept("Kavya Nair"));
+    page.once("dialog", dialog => dialog.accept("6:15 PM"));
     assert.equal(appointmentAnswers.length, 0, "appointment prompts should be completed");
     await page.locator('#appointmentRows [data-confirm="DEMO-P001"]').click();
     await page.reload({ waitUntil: "networkidle" });
