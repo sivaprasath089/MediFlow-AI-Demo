@@ -213,6 +213,14 @@ const assert = require("node:assert/strict");
     await page.locator("#homeShortcut").tap();
     await page.locator("#overview.active").waitFor({ state: "visible" });
 
+    // Workspace navigation must support an in-app back action and browser history.
+    await page.locator('[data-view="patients"]').tap();
+    await page.locator("#patients.active").waitFor({ state: "visible" });
+    await page.locator('[data-view="appointments"]').tap();
+    await page.locator("#appointments.active").waitFor({ state: "visible" });
+    await page.locator("#backShortcut").tap();
+    await page.locator("#patients.active").waitFor({ state: "visible" });
+
     // A short viewport forces the fixed side navigation to scroll. Its wheel
     // gestures must stay inside the panel rather than moving the live page.
     await page.setViewportSize({ width: 390, height: 320 });
