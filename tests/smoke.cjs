@@ -231,6 +231,18 @@ const assert = require("node:assert/strict");
     }));
     assert.ok(dimensions.document <= dimensions.viewport + 1,
       `Mobile page overflows horizontally: ${JSON.stringify(dimensions)}`);
+
+    // Analytics must initialise and queue allowlisted events only after explicit consent.
+    await page.evaluate(() => localStorage.removeItem("mediflow_demo_analytics_consent_v1"));
+    await page.route("**/static/array.js", route => route.fulfill({ status: 200, contentType: "application/javascript", body: "window.__posthogScriptLoaded = true;" }));
+    await page.reload({ waitUntil: "networkidle" });
+    await page.locator("#mf-analytics-consent").waitFor({ state: "visible" });
+    await page.locator('#mf-analytics-consent [data-choice="accept"]').click();
+    await page.waitForFunction(() => window.posthog && window.posthog.__SV === 1);
+    await page.locator('[data-view="patients"]').click();
+    const analyticsEvents = await page.evaluate(() => window.posthog.filter(item => Array.isArray(item) && item[0] === "capture").map(item => item[1]));
+    assert.ok(analyticsEvents.includes("mediflow_demo_opened"), "consent should initialise the analytics SDK");
+    assert.ok(analyticsEvents.includes("mediflow_view_opened"), "allowlisted view events should be queued after consent");
     assert.deepEqual(errors, [], `Browser runtime errors: ${errors.join("; ")}`);
     console.log(JSON.stringify({
       result: "passed",
