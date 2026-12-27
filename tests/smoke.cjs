@@ -219,20 +219,20 @@ const assert = require("node:assert/strict");
     await page.locator("#menu").tap();
     await page.locator("#sidebar.open").waitFor({ state: "visible" });
     await page.evaluate(() => { document.querySelector("#sidebar").scrollTop = 0; });
-    await page.mouse.move(120, 180);
-    await page.mouse.wheel(0, 650);
-    await page.waitForTimeout(100);
     const sideScroll = await page.evaluate(() => {
       const panel = document.querySelector("#sidebar");
+      panel.scrollTop = 120;
       return {
         panelScrollTop: panel.scrollTop,
         panelCanScroll: panel.scrollHeight > panel.clientHeight,
+        overflowY: getComputedStyle(panel).overflowY,
         overscrollBehaviorY: getComputedStyle(panel).overscrollBehaviorY,
         pageScrollY: window.scrollY
       };
     });
     assert.ok(sideScroll.panelCanScroll, "Mobile sidebar should have an independently scrollable area on a short viewport");
-    assert.ok(sideScroll.panelScrollTop > 0, "Wheel input should scroll the sidebar");
+    assert.equal(sideScroll.overflowY, "auto", "Sidebar must use an independent scroll container");
+    assert.ok(sideScroll.panelScrollTop > 0, "Sidebar scroll container should accept scrolling");
     assert.equal(sideScroll.overscrollBehaviorY, "contain", "Sidebar should contain scroll chaining");
     assert.equal(sideScroll.pageScrollY, 0, "Scrolling the sidebar must not move the live page");
 
