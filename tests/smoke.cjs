@@ -191,6 +191,27 @@ const assert = require("node:assert/strict");
     assert.ok(handoverHistory["DEMO-P001"].some(event => event.title === "Department transfer requested" && event.state === "Pending acknowledgement"), "original transfer event must remain immutable");
     assert.ok(handoverHistory["DEMO-P001"].some(event => event.type === "Handover acknowledgement" && event.state === "Accepted"), "handover acknowledgement must be appended separately");
 
+    // Discharge follow-ups must create a patient-linked task and append completion to the journey.
+    const followupAnswers = ["2027-01-15", "10:30 AM", "QA Follow-up Nurse", "Phone", "Post-discharge review call"];
+    const followupDialogHandler = async dialog => {
+      await dialog.accept(followupAnswers.shift() ?? "");
+      if (followupAnswers.length === 0) page.off("dialog", followupDialogHandler);
+    };
+    page.on("dialog", followupDialogHandler);
+    await page.locator("#scheduleDischargeFollowup").click();
+    assert.equal(followupAnswers.length, 0, "all discharge follow-up prompts should be completed");
+    const followupTask = page.locator("#taskGrid article").filter({ hasText: "Discharge follow-up · Kavya Nair" });
+    await followupTask.waitFor({ state: "visible" });
+    await page.locator("#journeyTimeline").getByText("Discharge follow-up scheduled").waitFor({ state: "visible" });
+    const followupTaskId = await followupTask.locator("[data-done]").getAttribute("data-done");
+    await followupTask.locator("[data-done]").click();
+    await page.locator("#journeyTimeline").getByText("Discharge follow-up completed").waitFor({ state: "visible" });
+    const savedTasks = await page.evaluate(() => JSON.parse(localStorage.getItem("mediflow_demo_tasks_v2") || "[]"));
+    assert.equal(savedTasks.find(task => task.id === followupTaskId)?.status, "Completed", "completed follow-up task status must persist");
+    const savedFollowupJourney = await page.evaluate(() => JSON.parse(localStorage.getItem("mediflow_demo_journey_v1") || "{}"));
+    assert.ok(savedFollowupJourney["DEMO-P001"].some(event => event.type === "Follow-up completion" && event.taskId === followupTaskId), "follow-up completion must be appended to the patient journey");
+
+
 
     // Expired or quarantined stock must be visibly blocked from transfer.
     await page.locator('[data-view="inventory"]').click();
