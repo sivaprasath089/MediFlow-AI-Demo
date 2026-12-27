@@ -90,7 +90,7 @@ A Playwright Chromium workflow is included in `.github/workflows/browser-smoke.y
 
 The private prototype/analytics validation workflow also passed its JavaScript syntax and privacy checks in run [#9](https://github.com/sivaprasath089/MediFlow-AI/actions/runs/52047461618).
 
-The analytics test intercepts the PostHog script to verify consent gating and event queuing. It does not verify delivery to the real PostHog Activity dashboard. The remote live-browser review was desktop-only; the mobile checks above are Chromium viewport emulation, not a physical Android-device test.
+The analytics test intercepts the PostHog script to verify consent gating and event queuing. Only allowlisted generic workspace/action names are sent; PostHog may process standard connection metadata. The test does not verify delivery to the real PostHog Activity dashboard. The remote live-browser review was desktop-only; the mobile checks above are Chromium viewport emulation, not a physical Android-device test.
 
 ## Remaining checks and production gates
 
