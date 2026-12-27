@@ -294,9 +294,9 @@ function saveTasks(){try{localStorage.setItem(taskStorageKey,JSON.stringify(task
 let filter="All";const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 function toast(s){let n=document.createElement("div");n.className="toast";n.textContent=s;$("#toasts").append(n);setTimeout(()=>n.remove(),2800)}
 function go(v,options={}){if(!$("#"+v))return;if(!options.fromHistory&&history.state?.mediflow&&history.state.view!==v)history.pushState({mediflow:true,view:v},"","#"+v);$$(".view").forEach(x=>x.classList.toggle("active",x.id===v));$$(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.view===v));$("#crumb").textContent=({overview:"Command Center",patients:"Patients",journey:"Patient Journey",appointments:"Appointments",tasks:"Tasks & follow-ups",billing:"Billing",doctors:"Doctors",arrival:"Arrival & companions",employees:"Employees & shifts",inventory:"Inventory & supplies",ledger:"Event ledger",reviews:"Reviewer feedback"})[v]||"Workspace";$("#sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"})}
-const initialHash=location.hash.slice(1);const initialView=$("#"+initialHash)?initialHash:"overview";
+const initialHash=location.hash.slice(1);const initialView=initialHash&&document.getElementById(initialHash)?initialHash:"overview";
 if(!history.state?.mediflow||history.state.view!==initialView)history.replaceState({mediflow:true,view:initialView},"",location.pathname+location.search+"#"+initialView);
-window.addEventListener("popstate",event=>{const target=event.state?.mediflow&&event.state.view?event.state.view:(location.hash.slice(1)||"overview");go($("#"+target)?target:"overview",{fromHistory:true})});
+window.addEventListener("popstate",event=>{const target=event.state?.mediflow&&event.state.view?event.state.view:(location.hash.slice(1)||"overview");go(document.getElementById(target)?target:"overview",{fromHistory:true})});
 $("#backShortcut").onclick=()=>{if(history.state?.mediflow&&history.state.view!=="overview"&&history.length>1){history.back()}else if(history.state?.mediflow&&history.state.view!=="overview"){go("overview")}else{toast("You are already at the Command Center")}};
 $("#homeShortcut").onclick=()=>go("overview");
 $$("[data-view]").forEach(b=>b.onclick=()=>go(b.dataset.view));$$("[data-goto]").forEach(b=>b.onclick=()=>go(b.dataset.goto));
