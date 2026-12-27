@@ -45,5 +45,5 @@ MediFlow AI aims to connect the complete hospital journey through a Healthcare C
 
 ## Automated quality checks
 
-- [Browser smoke tests](.github/workflows/browser-smoke.yml) run in Chromium on every push and pull request. They cover seeded module data, navigation, reviewer feedback submission/export, stale local-data recovery and a narrow mobile viewport.
+- [Browser smoke tests](.github/workflows/browser-smoke.yml) run in Chromium on every push and pull request. They cover seeded module data, navigation, patient and appointment persistence, task ownership/approval, linked-record deletion protection, HTML escaping, CSV formula safety, analytics consent/event queuing, reviewer feedback submission/export, stale local-data recovery and a 390px mobile viewport.
 - [Latest live QA report](docs/live-qa-report.md) records observed issues, confirmed fixes and remaining production limitations.
