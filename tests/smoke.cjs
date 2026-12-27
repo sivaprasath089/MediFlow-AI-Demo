@@ -83,6 +83,8 @@ const assert = require("node:assert/strict");
     await page.locator('#patientForm input[name="phone"]').fill("9000000088");
     await page.locator('#patientForm button[type="submit"]').click();
     assert.equal(await page.locator("#patientRows img").count(), 0, "patient input must not create an HTML image element");
+    const xssPatientId = await page.locator("#patientRows [data-pdel]").last().getAttribute("data-pdel");
+    await page.evaluate(id => { const index = patients.findIndex(patient => patient.id === id); if (index >= 0) { patients.splice(index, 1); savePatients(); renderPatients($("#patientSearch").value); } }, xssPatientId);
     // Keep the synthetic XSS record until Restore demo data resets the isolated CI browser.
     await page.evaluate(() => {
       journeyEvents["DEMO-P001"].push({type:"Visit",date:"QA",title:"<img src=x onerror=window.__xss=1>",detail:"<svg onload=window.__xss=1>",state:"Completed"});
