@@ -32,6 +32,24 @@ const assert = require("node:assert/strict");
       assert.ok(count >= minimum, `Expected at least ${minimum} ${label}; received ${count}. Runtime diagnostics: ${errors.join(" | ") || "none captured"}`);
     }
 
+    // Arrival capture must keep the companion relationship, role-specific care team and explicit consent state together.
+    await page.locator('[data-view="arrival"]').click();
+    const arrivalAnswers = ["DEMO-P003", "Asha Das", "Aunt", "Nurse Example", "Dr. Example", "Ward assistant", "Yes", "OPD reception"];
+    const arrivalDialogHandler = async dialog => {
+      await dialog.accept(arrivalAnswers.shift() ?? "");
+      if (arrivalAnswers.length === 0) page.off("dialog", arrivalDialogHandler);
+    };
+    page.on("dialog", arrivalDialogHandler);
+    await page.locator("#recordArrival").click();
+    assert.equal(arrivalAnswers.length, 0, "arrival prompts should be completed");
+    const capturedArrival = page.locator("#arrivalRows tr").filter({ hasText: "DEMO-P003" });
+    await capturedArrival.waitFor({ state: "visible" });
+    await capturedArrival.getByText(/Nurse: Nurse Example/).waitFor({ state: "visible" });
+    await capturedArrival.getByText(/Doctor: Dr\\. Example/).waitFor({ state: "visible" });
+    await capturedArrival.getByText("Consent recorded").waitFor({ state: "visible" });
+    await page.locator("#journeyPatient").selectOption("DEMO-P003");
+    await page.locator("#journeyTimeline").getByText(/Companion journey updates consent: Yes/).waitFor({ state: "visible" });
+
     const appointmentRows = await page.locator("#appointmentRows tr").count();
     assert.equal(Number(await page.locator("#dashboardAppointments").innerText()), appointmentRows,
       "Command Center appointment total should reflect the actual demo schedule");
