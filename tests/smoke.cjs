@@ -155,7 +155,7 @@ const assert = require("node:assert/strict");
     const qaArrivalRow = page.locator("#arrivalRows tr").filter({ hasText: "DEMO-P001" });
     await qaArrivalRow.getByText(/Nurse: QA Nurse/).waitFor({ state: "visible" });
     await qaArrivalRow.getByText(/Doctor: QA Doctor/).waitFor({ state: "visible" });
-    await qaArrivalRow.getByText("Consent recorded").waitFor({ state: "visible" });
+    await qaArrivalRow.getByText("Consent recorded", { exact: true }).waitFor({ state: "visible" });
     await page.locator('[data-view="journey"]').click();
     await page.locator("#journeyPatient").selectOption("DEMO-P001");
     await page.locator("#journeyTimeline").getByText("Patient arrived").waitFor({ state: "visible" });
