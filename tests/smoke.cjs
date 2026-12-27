@@ -164,6 +164,32 @@ const assert = require("node:assert/strict");
     const savedJourney = await page.evaluate(() => JSON.parse(localStorage.getItem("mediflow_demo_journey_v1") || "{}"));
     assert.ok(savedJourney["DEMO-P001"].some(event => event.title === "Patient arrived"), "arrival should persist in patient journey storage");
 
+    // Department transfers remain pending until a receiving staff member explicitly acknowledges them.
+    const transferAnswers = ["Reception", "Ward 2", "Clinical review", "QA Sending Nurse", "QA Receiving Nurse"];
+    const transferDialogHandler = async dialog => {
+      await dialog.accept(transferAnswers.shift() ?? "");
+      if (transferAnswers.length === 0) page.off("dialog", transferDialogHandler);
+    };
+    page.on("dialog", transferDialogHandler);
+    await page.locator("#recordTransfer").click();
+    assert.equal(transferAnswers.length, 0, "all transfer prompts should be completed");
+    await page.locator("#journeyTimeline").getByText("Department transfer requested").waitFor({ state: "visible" });
+    await page.locator("#journeyTimeline").getByText("Pending acknowledgement").waitFor({ state: "visible" });
+    const acknowledgementAnswers = ["1", "QA Receiving Nurse", "Accepted", "Received and responsibility assumed"];
+    const acknowledgementDialogHandler = async dialog => {
+      await dialog.accept(acknowledgementAnswers.shift() ?? "");
+      if (acknowledgementAnswers.length === 0) page.off("dialog", acknowledgementDialogHandler);
+    };
+    page.on("dialog", acknowledgementDialogHandler);
+    await page.locator("#acknowledgeHandover").click();
+    assert.equal(acknowledgementAnswers.length, 0, "all acknowledgement prompts should be completed");
+    await page.locator("#journeyTimeline").getByText("Handover accepted").waitFor({ state: "visible" });
+    await page.locator("#journeyTimeline").getByText("Received and responsibility assumed").waitFor({ state: "visible" });
+    const handoverHistory = await page.evaluate(() => JSON.parse(localStorage.getItem("mediflow_demo_journey_v1") || "{}"));
+    assert.ok(handoverHistory["DEMO-P001"].some(event => event.title === "Department transfer requested" && event.state === "Pending acknowledgement"), "original transfer event must remain immutable");
+    assert.ok(handoverHistory["DEMO-P001"].some(event => event.type === "Handover acknowledgement" && event.state === "Accepted"), "handover acknowledgement must be appended separately");
+
+
     // Expired or quarantined stock must be visibly blocked from transfer.
     await page.locator('[data-view="inventory"]').click();
     const openingCentral = await page.evaluate(() => {
