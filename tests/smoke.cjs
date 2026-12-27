@@ -289,6 +289,8 @@ const assert = require("node:assert/strict");
     await page.locator("#sidebar.open").waitFor({ state: "visible" });
     await page.locator('[data-view="patients"]').tap();
     await page.locator("#patients.active").waitFor({ state: "visible" });
+    await page.locator("#menu").tap();
+    await page.locator("#sidebar.open").waitFor({ state: "visible" });
     await page.locator('[data-view="appointments"]').tap();
     await page.locator("#appointments.active").waitFor({ state: "visible" });
     await page.locator("#backShortcut").tap();
