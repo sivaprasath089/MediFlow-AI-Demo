@@ -74,7 +74,7 @@ const assert = require("node:assert/strict");
     });
     assert.equal(await page.locator("#journeyTimeline img, #journeyTimeline svg").count(), 0, "journey data must not create executable HTML elements");
     assert.equal(await page.evaluate(() => window.__xss), undefined, "untrusted content must not execute");
-    assert.equal(await page.evaluate(() => csvCell("=SUM(1,1)")), "'=SUM(1,1)", "CSV formula-like cells must be neutralised");
+    assert.equal(await page.evaluate(() => csvCell("=SUM(1,1)")), String.fromCharCode(34) + "'=SUM(1,1)" + String.fromCharCode(34), "CSV formula-like cells must be neutralised");
 
     // Task assignment, approval and status must persist across a page reload.
     await page.locator('[data-view="tasks"]').click();
