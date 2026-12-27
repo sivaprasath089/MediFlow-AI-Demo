@@ -58,7 +58,11 @@ const assert = require("node:assert/strict");
     page.on("dialog", appointmentDialogHandler);
     await page.locator("#newAppointment2").click();
     assert.equal(appointmentAnswers.length, 0, "appointment prompts should be completed");
+    const pendingAppointmentsBeforeConfirm = Number(await page.locator("#appointmentNoticeCount").innerText());
+    assert.ok(pendingAppointmentsBeforeConfirm > 0, "new appointment should increase the pending notification count");
     await page.locator('#appointmentRows [data-confirm="DEMO-P001"]').click();
+    await page.locator("#toasts").getByText(/appointment confirmed/i).waitFor({ state: "visible" });
+    assert.equal(Number(await page.locator("#appointmentNoticeCount").innerText()), pendingAppointmentsBeforeConfirm - 1, "confirmed appointment should leave the pending notification count");
     await page.reload({ waitUntil: "networkidle" });
     await page.locator('[data-view="appointments"]').click();
     const savedAppointment = page.locator("#appointmentRows tr").filter({ hasText: "6:15 PM" });
@@ -106,6 +110,10 @@ const assert = require("node:assert/strict");
     const persistedTask = page.locator("#taskGrid article").filter({ hasText: "Confirm today's unconfirmed appointments" });
     await persistedTask.getByText("QA Coordinator").waitFor({ state: "visible" });
     await persistedTask.getByText("In progress").waitFor({ state: "visible" });
+    const pendingTasksBeforeDone = Number(await page.locator("#taskNoticeCount").innerText());
+    await page.locator(`#taskGrid [data-done="${firstTaskId}"]`).click();
+    await page.locator("#toasts").getByText(/task marked done/i).waitFor({ state: "visible" });
+    assert.equal(Number(await page.locator("#taskNoticeCount").innerText()), pendingTasksBeforeDone - 1, "completed task should leave the active notification count");
 
     // Browser/Android back should traverse the in-app view history; Home shortcut returns to Command Center.
     await page.locator('[data-view="patients"]').click();
