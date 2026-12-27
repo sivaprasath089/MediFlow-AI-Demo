@@ -322,10 +322,15 @@ function renderJourney(){
  $("#journeyTitle").textContent=p?p.name:"Patient timeline";
  const shown=events.filter(x=>journeyFilter==="All"||x.type===journeyFilter);
  $("#journeyCount").textContent=shown.length+" events";
- $("#journeyTimeline").innerHTML=shown.map(x=>'<article class="timeline-event"><span class="timeline-mark '+esc(x.type.toLowerCase().replace(/[^a-z]+/g,"-"))+'"></span><div class="timeline-copy"><div class="timeline-meta"><span>'+esc(x.type.toUpperCase())+'</span><time>'+esc(x.date)+'</time></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.detail)+'</p><span class="status '+(x.state==="Completed"||x.state==="Paid"||x.state==="Confirmed"?"confirmed":x.state==="Overdue"||x.state==="Needs attention"?"unconfirmed":"pending")+'">'+esc(x.state)+'</span></div></article>').join("")||'<p class="sub">No events in this category for this demo patient.</p>';
+ $("#journeyTimeline").innerHTML=shown.map(x=>{
+  const ack=x.type==="Handover"&&x.id?events.find(a=>a.type==="Handover acknowledgement"&&a.handoverRef===x.id):null;
+  const displayState=ack?(ack.state==="Accepted"?"Acknowledged · Accepted":"Needs clarification"):x.state;
+  return '<article class="timeline-event"><span class="timeline-mark '+esc(x.type.toLowerCase().replace(/[^a-z]+/g,"-"))+'"></span><div class="timeline-copy"><div class="timeline-meta"><span>'+esc(x.type.toUpperCase())+'</span><time>'+esc(x.date)+'</time></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.detail)+'</p><span class="status '+(displayState==="Completed"||displayState==="Paid"||displayState==="Confirmed"||displayState==="Accepted"||displayState==="Acknowledged · Accepted"?"confirmed":displayState==="Overdue"||displayState==="Needs attention"||displayState==="Needs clarification"?"unconfirmed":"pending")+'">'+esc(displayState)+'</span></div></article>';
+ }).join("")||'<p class="sub">No events in this category for this demo patient.</p>';
  $("#journeySummary").textContent=(p?p.id:"")+" · "+events.length+" recorded events";
- const upcoming=events.filter(x=>["Upcoming","Pending","Overdue","Needs attention"].includes(x.state)).length;
- $("#journeyFacts").innerHTML='<div class="journey-fact"><span>Recorded events</span><b>'+events.length+'</b></div><div class="journey-fact"><span>Items needing review</span><b>'+upcoming+'</b></div><div class="journey-fact"><span>Last recorded activity</span><b>'+esc(((events[events.length-1]||{}).date||"—").split(" · ")[0])+'</b></div><div class="journey-fact"><span>Patient ID</span><b>'+esc(id)+'</b></div>';
+ const pendingHandovers=events.filter(x=>x.type==="Handover"&&x.state==="Pending acknowledgement"&&!events.some(a=>a.type==="Handover acknowledgement"&&a.handoverRef===x.id)).length;
+ const upcoming=events.filter(x=>["Upcoming","Pending","Overdue","Needs attention"].includes(x.state)).length+pendingHandovers;
+ $("#journeyFacts").innerHTML='<div class="journey-fact"><span>Recorded events</span><b>'+events.length+'</b></div><div class="journey-fact"><span>Items needing review</span><b>'+upcoming+'</b></div><div class="journey-fact"><span>Pending handovers</span><b>'+pendingHandovers+'</b></div><div class="journey-fact"><span>Last recorded activity</span><b>'+esc(((events[events.length-1]||{}).date||"—").split(" · ")[0])+'</b></div><div class="journey-fact"><span>Patient ID</span><b>'+esc(id)+'</b></div>';
 }
 function recordPatientTransfer(){
  const id=$("#journeyPatient").value,p=patients.find(x=>x.id===id);if(!p){toast("Select a patient first");return}
