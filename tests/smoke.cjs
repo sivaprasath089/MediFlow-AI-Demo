@@ -10,6 +10,12 @@ const assert = require("node:assert/strict");
     page.on("pageerror", error => errors.push("pageerror: "+error.message));
     page.on("console", message => { if (message.type() === "error") errors.push("console: "+message.text()); });
     await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+    await page.locator("#mf-analytics-consent").waitFor({ state: "visible", timeout: 5000 });
+    await page.locator('#mf-analytics-consent [data-choice="decline"]').click();
+    assert.equal(await page.evaluate(() => localStorage.getItem("mediflow_demo_analytics_consent_v1")), "decline",
+      "analytics decline must be saved before any tracking starts");
+    assert.equal(await page.evaluate(() => typeof window.posthog), "undefined",
+      "PostHog must not initialize when analytics consent is declined");
     await page.waitForTimeout(300);
 
     const expected = [
