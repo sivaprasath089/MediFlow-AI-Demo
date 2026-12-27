@@ -31,6 +31,25 @@ const assert = require("node:assert/strict");
       await assert.doesNotReject(() => page.locator(`#${view}.active`).waitFor({ state: "visible", timeout: 3000 }));
     }
 
+    // Appointment status filters must work and restore the full list.
+    await page.locator('[data-view="appointments"]').click();
+    await page.locator('[data-filter="Unconfirmed"]').click();
+    assert.ok(await page.locator("#appointmentRows tr").count() > 0, "unconfirmed appointment filter should return records");
+    await page.locator('[data-filter="All"]').click();
+
+    // Task assignment, approval and status must persist across a page reload.
+    await page.locator('[data-view="tasks"]').click();
+    const firstTaskId = await page.locator("#taskGrid [data-reassign]").first().getAttribute("data-reassign");
+    page.once("dialog", dialog => dialog.accept("QA Coordinator"));
+    await page.locator(`#taskGrid [data-reassign="${firstTaskId}"]`).click();
+    await page.locator("#taskGrid").getByText("QA Coordinator").waitFor({ state: "visible" });
+    await page.locator(`#taskGrid [data-approve="${firstTaskId}"]`).click();
+    await page.reload({ waitUntil: "networkidle" });
+    await page.locator('[data-view="tasks"]').click();
+    const persistedTask = page.locator("#taskGrid article").filter({ hasText: "Confirm today's unconfirmed appointments" });
+    await persistedTask.getByText("QA Coordinator").waitFor({ state: "visible" });
+    await persistedTask.getByText("In progress").waitFor({ state: "visible" });
+
     // Browser/Android back should traverse the in-app view history; Home shortcut returns to Command Center.
     await page.locator('[data-view="patients"]').click();
     await page.locator('[data-view="billing"]').click();
