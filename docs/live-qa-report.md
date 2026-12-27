@@ -76,16 +76,21 @@ Additional checks:
 
 ## Automated browser tests
 
-A Playwright Chromium workflow is now included in `.github/workflows/browser-smoke.yml`. It is designed to test:
-- Seeded rows in Patients, Employees, Inventory, Arrivals, Billing, Tariffs and Event Ledger.
-- Navigation through all main views.
-- Patient registration and deletion using fictional CI data.
-- Patient selector refresh after registration.
-- Reviewer feedback submission and CSV download in an isolated CI browser context.
-- Recovery from deliberately empty localStorage.
-- 390px mobile viewport horizontal overflow.
+A Playwright Chromium workflow is included in `.github/workflows/browser-smoke.yml`. It tests:
+- Seeded records and navigation across the main workspaces.
+- Patient registration, deletion and journey-selector refresh.
+- Patient ID allocation against historical references and protection against deleting patients with linked records.
+- Appointment creation/confirmation persistence and task assignment/approval persistence across reloads.
+- Dynamic HTML escaping and CSV formula neutralisation.
+- Analytics decline/accept behaviour and allowlisted event queuing.
+- Reviewer feedback submission/CSV export and empty-localStorage recovery.
+- Mobile navigation, 390×844 layout, horizontal overflow and sidebar scroll-container behaviour.
 
-**Latest automated browser suite: PASSED.** GitHub Actions run [51962554283](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/51962554283) completed successfully. Playwright Chromium verified desktop at 1440×1000 and mobile at 390×844. It passed seeded record rendering, desktop navigation, patient registration/deletion and journey selector refresh, reviewer feedback submission and CSV export, empty-localStorage recovery, mobile menu navigation and mobile horizontal-overflow checks. The test reported zero browser runtime errors.
+**Latest automated browser suite: PASSED.** GitHub Actions run [#76](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/52047519116) completed successfully. Static validation [#92](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/52047519142) and GitHub Pages deployment [#96](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/52047519160) also passed.
+
+The private prototype/analytics validation workflow also passed its JavaScript syntax and privacy checks in run [#9](https://github.com/sivaprasath089/MediFlow-AI/actions/runs/52047461618).
+
+The analytics test intercepts the PostHog script to verify consent gating and event queuing. It does not verify delivery to the real PostHog Activity dashboard. The remote live-browser review was desktop-only; the mobile checks above are Chromium viewport emulation, not a physical Android-device test.
 
 ## Remaining checks and production gates
 
