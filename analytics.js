@@ -60,7 +60,7 @@
       p.init = function (key, options, name) {
         function stub(target, method) {
           const parts = method.split(".");
-          if (parts.length === 2) { target = target[parts[0]]; method = parts[1]; }
+          if (parts.length === 2) { const parent = parts[0]; target[parent] = target[parent] || []; target = target[parent]; method = parts[1]; }
           target[method] = function () { target.push([method].concat([].slice.call(arguments))); };
         }
         const methods = "capture identify alias people.set people.set_once people.unset reset opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing".split(" ");
