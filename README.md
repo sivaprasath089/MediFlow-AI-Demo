@@ -31,6 +31,10 @@ This is a prototype, not a production hospital information system.
 - Staff credentials and stock data are illustrative and not verified.
 - Companion presence does not grant access to confidential patient information.
 
+## Optional usage analytics
+
+The demo includes optional PostHog usage analytics. Tracking starts only after a visitor explicitly accepts the consent banner. Only allowlisted workspace-view and generic action names are sent; patient details, form values, clinical information, billing amounts and assistant prompts are not collected. Automatic capture and session replay are disabled. Declining analytics keeps tracking disabled.
+
 ## Local data reset
 
 Clear this site's browser storage to reset the local demo records. This removes demo data only from that browser/device.
