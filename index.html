@@ -209,6 +209,7 @@ td{border-color:rgba(255,255,255,.07)}
 @media(max-width:520px){.review-form .form-row{grid-template-columns:1fr}}
 
 /* Keep the fixed navigation panel's vertical scroll independent from the page. */
+body:has(.sidebar.open){overflow:hidden;}
 .sidebar{
   overflow-y:auto;
   overscroll-behavior-y:contain;
