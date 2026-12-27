@@ -10,6 +10,9 @@
     apiHost: "https://us.i.posthog.com"
   };
   const CONSENT_KEY = "mediflow_demo_analytics_consent_v1";
+  let memoryConsent = null;
+  function readConsent() { try { return localStorage.getItem(CONSENT_KEY) || memoryConsent; } catch (_) { return memoryConsent; } }
+  function writeConsent(value) { memoryConsent = value; try { localStorage.setItem(CONSENT_KEY, value); } catch (_) {} }
   const allowedViews = new Set(["overview", "patients", "journey", "appointments", "tasks", "billing", "doctors", "arrival", "employees", "inventory", "ledger", "reviews"]);
   const actionIds = {
     newAppointment: "create_appointment",
@@ -95,17 +98,17 @@
   }
 
   function showConsent() {
-    if (!CONFIG.apiKey || localStorage.getItem(CONSENT_KEY)) return;
+    if (!CONFIG.apiKey || readConsent()) return;
     injectStyles();
     const banner = document.createElement("section");
     banner.id = "mf-analytics-consent";
     banner.setAttribute("role", "dialog");
     banner.setAttribute("aria-label", "Optional usage analytics");
-    banner.innerHTML = '<strong>Help improve the MediFlow demo?</strong><p>Optional, anonymous workspace-usage events only. No patient details, form values, clinical information, billing amounts, or assistant prompts are collected. Session replay and automatic click capture are disabled.</p><div class="mf-consent-actions"><button type="button" data-choice="accept">Allow usage analytics</button><button type="button" data-choice="decline">No thanks</button></div>';
+    banner.innerHTML = '<strong>Help improve the MediFlow demo?</strong><p>Optional, limited workspace-usage events only. PostHog may process standard connection metadata. No patient details, form values, clinical information, billing amounts, or assistant prompts are collected. Session replay and automatic click capture are disabled.</p><div class="mf-consent-actions"><button type="button" data-choice="accept">Allow usage analytics</button><button type="button" data-choice="decline">No thanks</button></div>';
     banner.addEventListener("click", event => {
       const choice = event.target.closest("button[data-choice]");
       if (!choice) return;
-      localStorage.setItem(CONSENT_KEY, choice.dataset.choice);
+      writeConsent(choice.dataset.choice);
       banner.remove();
       if (choice.dataset.choice === "accept") loadPostHog();
     });
@@ -132,7 +135,7 @@
 
   function start() {
     if (!CONFIG.apiKey) return;
-    const consent = localStorage.getItem(CONSENT_KEY);
+    const consent = readConsent();
     if (consent === "accept") loadPostHog();
     else if (!consent) showConsent();
   }
