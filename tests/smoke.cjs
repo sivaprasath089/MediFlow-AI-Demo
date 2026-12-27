@@ -184,6 +184,8 @@ const assert = require("node:assert/strict");
     await page.locator("#acknowledgeHandover").click();
     assert.equal(acknowledgementAnswers.length, 0, "all acknowledgement prompts should be completed");
     await page.locator("#journeyTimeline").getByText("Handover accepted").waitFor({ state: "visible" });
+    const acknowledgedTransfer = page.locator("#journeyTimeline article.timeline-event").filter({ hasText: "Department transfer requested" });
+    await acknowledgedTransfer.getByText("Acknowledged · Accepted", { exact: true }).waitFor({ state: "visible" });
     await page.locator("#journeyTimeline").getByText("Received and responsibility assumed").waitFor({ state: "visible" });
     const handoverHistory = await page.evaluate(() => JSON.parse(localStorage.getItem("mediflow_demo_journey_v1") || "{}"));
     assert.ok(handoverHistory["DEMO-P001"].some(event => event.title === "Department transfer requested" && event.state === "Pending acknowledgement"), "original transfer event must remain immutable");
