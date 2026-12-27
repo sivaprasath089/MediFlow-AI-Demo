@@ -217,7 +217,8 @@ const assert = require("node:assert/strict");
     await page.setViewportSize({ width: 390, height: 320 });
     await page.locator("#menu").tap();
     await page.locator("#sidebar.open").waitFor({ state: "visible" });
-    await page.mouse.move(120, 250);
+    await page.evaluate(() => { document.querySelector("#sidebar").scrollTop = 0; });
+    await page.mouse.move(120, 180);
     await page.mouse.wheel(0, 650);
     await page.waitForTimeout(100);
     const sideScroll = await page.evaluate(() => {
