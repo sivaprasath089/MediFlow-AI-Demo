@@ -33,7 +33,7 @@ This is a prototype, not a production hospital information system.
 
 ## Optional usage analytics
 
-The demo includes optional PostHog usage analytics. Tracking starts only after a visitor explicitly accepts the consent banner. Only allowlisted workspace-view and generic action names are sent; patient details, form values, clinical information, billing amounts and assistant prompts are not collected. Automatic capture and session replay are disabled. Declining analytics keeps tracking disabled.
+The demo includes optional PostHog usage analytics. Tracking starts only after a visitor explicitly accepts the consent banner. Only allowlisted workspace-view and generic action names are sent; patient details, form values, clinical information, billing amounts and assistant prompts are not collected. PostHog may process standard connection metadata. Automatic capture and session replay are disabled. Declining analytics keeps tracking disabled.
 
 ## Local data reset
 
