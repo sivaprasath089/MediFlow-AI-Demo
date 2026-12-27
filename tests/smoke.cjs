@@ -127,6 +127,7 @@ const assert = require("node:assert/strict");
     await page.locator('#patientForm button[type="submit"]').click();
     assert.equal(await page.locator("#patientRows tr").count(), 6, "new patient should appear in the register");
     const createdPatientId = await page.locator("#patientRows [data-pdel]").last().getAttribute("data-pdel");
+    assert.ok(!["DEMO-P006", "DEMO-P007"].includes(createdPatientId), "new patient ID must not collide with historical appointment references");
     const journeyOptions = await page.locator("#journeyPatient option").evaluateAll(options => options.map(option => option.value));
     assert.ok(journeyOptions.includes(createdPatientId), `new patient ${createdPatientId} should appear in journey selector; options: ${journeyOptions.join(", ")}`);
     page.once("dialog", dialog => dialog.accept());
