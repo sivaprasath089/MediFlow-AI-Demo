@@ -45,7 +45,7 @@ const assert = require("node:assert/strict");
     const capturedArrival = page.locator("#arrivalRows tr").filter({ hasText: "DEMO-P003" });
     await capturedArrival.waitFor({ state: "visible" });
     await capturedArrival.getByText(/Nurse: Nurse Example/).waitFor({ state: "visible" });
-    await capturedArrival.getByText(/Doctor: Dr\\. Example/).waitFor({ state: "visible" });
+    await capturedArrival.getByText(/Doctor: Dr\. Example/).waitFor({ state: "visible" });
     await capturedArrival.getByText("Consent recorded").waitFor({ state: "visible" });
     await page.locator("#journeyPatient").selectOption("DEMO-P003");
     await page.locator("#journeyTimeline").getByText(/Companion journey updates consent: Yes/).waitFor({ state: "visible" });
