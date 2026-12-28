@@ -118,3 +118,10 @@ The existing demo also contains mobile navigation/history handling, patient jour
 ## 28 December mobile navigation hardening
 
 The latest review identified a stale employee-row assertion in the Playwright suite: it expected six records although the approved fictional directory contains five staff entries. The assertion is now aligned to five. The mobile navigation now has an accessible backdrop, one-touch outside-area dismissal, Escape-key dismissal, and an `aria-expanded` state on the menu button. Dismissing the drawer preserves the currently active workspace; selecting a menu item navigates to that workspace and closes the drawer. The browser suite now iterates all 16 Clinic Administrator destinations at a 390×844 viewport and checks outside-tap/Escape dismissal. The results for this revision are recorded by the GitHub Actions runs attached to its commit; no pass is claimed before those runs finish. Physical Android-device verification remains a separate check.
+
+
+## 28 December governance frontend expansion
+
+The public fictional-data website now includes a Governance & Safety workspace covering incident intake, privacy-request intake, policy acknowledgements and a human-review queue for AI recommendations. Entries persist in browser-local demo storage, are rendered with escaped text, and can be exported to CSV. Administrator demo decisions require a rationale and are added to the local event ledger. All demo roles can submit records; only the administrator demo role receives review controls.
+
+This is a frontend prototype only. It does not implement production incident investigation, legal privacy request handling, protected audit storage, identity verification, immutable events or actual policy distribution. Erasure requests are never executed. No AI recommendation triggers an operational action. The role selector is not production authorization. Automated browser regression was expanded to exercise governance intake, review, export surface, role navigation and local persistence; results must be confirmed from the GitHub Actions run for the resulting commit.

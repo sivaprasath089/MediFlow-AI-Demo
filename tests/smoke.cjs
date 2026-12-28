@@ -633,7 +633,7 @@ const assert = require("node:assert/strict");
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator("#demoRole").selectOption("admin");
     await page.locator("#patients.active").waitFor({ state: "visible" });
-    const adminViews = ["overview","patients","journey","appointments","tasks","billing","doctors","arrival","employees","inventory","equipment","procurement","analytics","access","ledger","reviews"];
+    const adminViews = ["overview","patients","journey","appointments","tasks","billing","doctors","arrival","employees","inventory","equipment","procurement","analytics","access","ledger","governance","reviews"];
     for (const view of adminViews) {
       assert.equal(await page.locator(`[data-view="${view}"]`).isVisible(), true,
         `Clinic administrator should see the ${view} menu item on mobile`);
@@ -675,10 +675,35 @@ const assert = require("node:assert/strict");
     await page.locator("#sidebar.open").waitFor({ state: "visible" });
     await page.locator("#tour").click();
     await page.locator("#demoTourDialog[open]").waitFor({ state: "visible" });
-    assert.equal(await page.locator("#demoTourDialog [data-tour-view]").count(), 7, "guided walkthrough must expose all seven workstreams");
+    assert.equal(await page.locator("#demoTourDialog [data-tour-view]").count(), 8, "guided walkthrough must expose all eight workstreams");
     await page.locator('#demoTourDialog [data-tour-view="journey"]').click();
     await page.locator("#journey.active").waitFor({ state: "visible" });
     assert.equal(await page.locator("#demoTourDialog").evaluate(el => el.open), false, "selecting a walkthrough step should close the dialog");
+    await page.locator("#homeShortcut").click();
+    await page.locator('[data-view="governance"]').click();
+    await page.locator("#governance.active").waitFor({ state: "visible" });
+    await page.locator('#governanceIncidentForm [name="category"]').selectOption("Service disruption");
+    await page.locator('#governanceIncidentForm [name="occurred_at"]').fill("2026-12-28T10:00");
+    await page.locator('#governanceIncidentForm [name="description"]').fill("Synthetic test: appointment display was temporarily unavailable.");
+    await page.locator('#governanceIncidentForm button[type="submit"]').click();
+    await page.locator("#governanceRegister").getByText("Service disruption").waitFor({ state: "visible" });
+    await page.locator('#governancePrivacyForm [name="details"]').fill("Synthetic request to review a demo data export.");
+    await page.locator('#governancePrivacyForm button[type="submit"]').click();
+    await page.locator("#governanceRegister").getByText("Pending independent review").waitFor({ state: "visible" });
+    await page.locator('#governancePolicyForm [name="acknowledged"]').check();
+    await page.locator('#governancePolicyForm button[type="submit"]').click();
+    await page.locator("#governanceRegister").getByText("Acknowledged").waitFor({ state: "visible" });
+    await page.locator('#governanceAIForm [name="title"]').fill("Review synthetic follow-up queue");
+    await page.locator('#governanceAIForm [name="evidence"]').fill("Three fictional follow-up tasks are awaiting review.");
+    await page.locator('#governanceAIForm button[type="submit"]').click();
+    await page.locator("#governanceRegister").getByText("Pending human review").waitFor({ state: "visible" });
+    page.once("dialog", dialog => dialog.accept("Independent synthetic review completed with no external action."));
+    await page.locator('#governanceRegister [data-gov-action="Approved"]').first().click();
+    await page.locator("#governanceRegister").getByText("Approved").waitFor({ state: "visible" });
+    await page.reload({ waitUntil: "networkidle" });
+    await page.locator("#governance.active").waitFor({ state: "visible" }).catch(()=>{});
+    assert.equal(await page.locator("#governanceRegister").getByText("Service disruption").count(), 1,
+      "governance incident should persist in browser-local demo storage");
     await page.locator("#homeShortcut").click();
 
     // Analytics must initialise and queue allowlisted events only after explicit consent.
@@ -699,7 +724,7 @@ const assert = require("node:assert/strict");
       result: "passed",
       desktop_viewport: "1440x1000",
       mobile_viewport: "390x844",
-      verified: expected.map(x => x[2]).concat(["navigation","review submit","CSV export","empty-storage recovery","mobile horizontal overflow","hospital analytics and CSV export","role-based access matrix","role switching and restricted navigation","employee-linked handover acknowledgement","seven-workstream reviewer walkthrough"]),
+      verified: expected.map(x => x[2]).concat(["navigation","review submit","CSV export","empty-storage recovery","mobile horizontal overflow","hospital analytics and CSV export","role-based access matrix","role switching and restricted navigation","employee-linked handover acknowledgement","eight-workstream reviewer walkthrough","governance incident intake, privacy review, policy acknowledgement and AI human-review persistence"]),
       runtime_errors: errors
     }, null, 2));
   } finally {

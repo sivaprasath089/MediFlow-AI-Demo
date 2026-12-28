@@ -67,3 +67,10 @@ The Command Center now renders a different operational snapshot for each of the 
 Review signals link only to workspaces allowed by the selected demo role. Every recommendation is a human-review prompt; the dashboard never performs a clinical, finance, stock or staff action. The snapshot is refreshed locally and does not connect to a live Creator backend.
 
 The browser smoke suite checks all eight role dashboards, expected role metrics, forbidden cross-domain values, human-review messaging and role-permitted alert navigation.
+
+
+## Governance & safety workspace
+
+The fictional-data demo includes a Governance & Safety workspace for incident intake, privacy-request review, policy acknowledgements and human review of AI recommendations. Entries are saved only in browser localStorage and can be exported as a CSV. Demo administrator decisions require a rationale; the workspace never erases data, executes recommendations or changes clinical, financial, workforce or inventory records. These local entries are not a protected audit trail or legal privacy workflow.
+
+All demo roles can open the governance workspace to submit a synthetic incident, privacy request, policy acknowledgement or AI review item. Only the Clinic Administrator demo role sees decision controls. The role selector is a demonstration aid, not authentication or production authorization. Never enter real patient or staff information.
