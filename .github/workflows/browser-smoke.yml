@@ -35,3 +35,4 @@ jobs:
         run: |
           node tests/smoke.cjs
           node tests/portal-smoke.cjs
+          node tests/workspace-smoke.cjs

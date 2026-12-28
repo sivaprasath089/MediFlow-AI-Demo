@@ -74,3 +74,10 @@ The browser smoke suite checks all eight role dashboards, expected role metrics,
 The fictional-data demo includes a Governance & Safety workspace for incident intake, privacy-request review, policy acknowledgements and human review of AI recommendations. Entries are saved only in browser localStorage and can be exported as a CSV. Demo administrator decisions require a rationale; the workspace never erases data, executes recommendations or changes clinical, financial, workforce or inventory records. These local entries are not a protected audit trail or legal privacy workflow.
 
 All demo roles can open the governance workspace to submit a synthetic incident, privacy request, policy acknowledgement or AI review item. Only the Clinic Administrator demo role sees decision controls. The role selector is a demonstration aid, not authentication or production authorization. Never enter real patient or staff information.
+
+
+## Complete frontend workspace
+
+The expanded, frontend-first clinic workspace is available at [workspace.html](./workspace.html). It includes role-aware navigation for patient care, clinical encounters, workforce, pharmacy, inventory, finance, AI operations, governance, administration and integrations. The experience supports browser-local synthetic record creation/editing, CSV export, workspace search, dark/light theme, mobile navigation and demo role switching.
+
+**Important:** this is a frontend demonstration layer. All records are fictional and stored in browser localStorage. Role switching is for demonstration only and is not production authentication or authorization. No live API, database, payment service or clinical system is connected. Connect the already-developed backend only after the frontend review and integration gate.

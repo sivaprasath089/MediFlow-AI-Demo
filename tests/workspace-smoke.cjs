@@ -1,0 +1,32 @@
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+(async()=>{
+ const browser=await chromium.launch({headless:true});
+ try{
+  const page=await browser.newPage({viewport:{width:1365,height:900}});
+  const errors=[];page.on("pageerror",e=>errors.push(e.message));
+  await page.goto("http://127.0.0.1:4173/workspace.html",{waitUntil:"networkidle"});
+  await page.getByRole("heading",{name:"Command Center"}).waitFor();
+  assert.match(await page.locator(".demo-banner").innerText(),/fictional/i);
+  const destinations=await page.locator("[data-nav]").count();assert.ok(destinations>=20,"Expected broad role-appropriate module navigation");
+  await page.locator('[data-nav="patients"]').click();
+  await page.locator("#createBtn").click();
+  await page.locator("#f0").fill("SYN-TEST-100");
+  await page.locator("#f1").fill("Synthetic QA Patient");
+  await page.locator("#f2").fill("30");
+  await page.locator("#f3").fill("9000000099");
+  await page.locator("#f4").fill("Active");
+  await page.getByRole("button",{name:"Save record"}).click();
+  await page.getByText("Synthetic QA Patient").waitFor();
+  await page.reload();await page.locator('[data-nav="patients"]').click();
+  await page.getByText("Synthetic QA Patient").waitFor();
+  await page.locator("#themeBtn").click();assert.ok(await page.locator("body").evaluate(el=>el.classList.contains("light")));
+  await page.locator("#userBtn").click();await page.getByText("Viewing Doctor demo workspace.").waitFor();
+  assert.ok(await page.locator('[data-nav="patients"]').count()>0);
+  await page.setViewportSize({width:390,height:844});
+  await page.locator("#menuBtn").click();assert.ok(await page.locator("#sidebar").evaluate(el=>el.classList.contains("open")));
+  await page.locator('[data-nav="appointments"]').click();assert.equal(await page.locator("#sidebar").evaluate(el=>el.classList.contains("open")),false);
+  assert.deepEqual(errors,[]);
+  console.log("Full workspace smoke tests passed: modules, local CRUD persistence, role navigation, theme, mobile drawer, no runtime errors.");
+ }finally{await browser.close()}
+})();
