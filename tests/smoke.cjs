@@ -236,6 +236,38 @@ const assert = require("node:assert/strict");
 
 
 
+    // Inventory receipts, transfers, issues and returns must update balances and create audit records.
+    await page.locator('[data-view="inventory"]').click();
+    const beforeInventoryFlow = await page.evaluate(() => {
+      const item = stockItems.find(x => x.id === "STK-002");
+      return { central: item.central, dept: item.dept };
+    });
+    const answerDialogs = async (selector, answers) => {
+      const handler = async dialog => {
+        await dialog.accept(answers.shift() ?? "");
+        if (answers.length === 0) page.off("dialog", handler);
+      };
+      page.on("dialog", handler);
+      await page.locator(selector).click();
+      assert.equal(answers.length, 0, selector + " prompts should be completed");
+    };
+    await answerDialogs("#receiveStock", ["STK-002", "15"]);
+    await answerDialogs("#stockTransfer", ["STK-002", "10", "Emergency"]);
+    await answerDialogs("#issueStock", ["STK-002", "3", "Emergency"]);
+    await answerDialogs("#returnStock", ["STK-002", "1", "Available"]);
+    const afterInventoryFlow = await page.evaluate(() => ({
+      item: stockItems.find(x => x.id === "STK-002"),
+      movements: JSON.parse(localStorage.getItem("mediflow_demo_stock_movements_v1") || "[]")
+    }));
+    assert.equal(afterInventoryFlow.item.central, beforeInventoryFlow.central + 6, "receipt, transfer and return should reconcile central stock");
+    assert.equal(afterInventoryFlow.item.dept, beforeInventoryFlow.dept + 6, "transfer, issue and return should reconcile department stock");
+    assert.deepEqual(afterInventoryFlow.movements.slice(0, 4).map(x => x.type), ["Return · Available", "Issue", "Transfer", "Receipt"]);
+    await page.locator("#refillRequests [data-refill-approve]").first().click();
+    assert.match(await page.locator("#refillRequests").innerText(), /Approved · awaiting fulfilment/);
+    const approvedRefill = await page.evaluate(() => JSON.parse(localStorage.getItem("mediflow_demo_refills_v1") || "[]")[0]);
+    assert.equal(approvedRefill.status, "Approved · awaiting fulfilment", "refill approval must be recorded without silently changing stock");
+    assert.equal(afterInventoryFlow.item.central, beforeInventoryFlow.central + 6, "approving a refill must not automatically receive or purchase stock");
+
     // Expired or quarantined stock must be visibly blocked from transfer.
     await page.locator('[data-view="inventory"]').click();
     const openingCentral = await page.evaluate(() => {
