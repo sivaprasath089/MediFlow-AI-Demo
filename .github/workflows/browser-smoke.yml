@@ -41,7 +41,7 @@ jobs:
           for page in pages:
               source = page.read_text(encoding="utf-8")
               for attr in ("src", "href"):
-                  for value in re.findall(rf'{attr}=["\\']([^"\\']+)["\\']', source):
+                  for value in re.findall(rf'{attr}="([^"]+)"', source):
                       if value.startswith(("http://", "https://", "#", "mailto:", "data:")):
                           continue
                       if attr == "href" and not value.endswith((".css", ".js")):
@@ -50,7 +50,7 @@ jobs:
                       if not target.is_file():
                           missing.append(f"{page}: {value}")
           if missing:
-              raise SystemExit("Missing local frontend assets:\\n" + "\\n".join(missing))
+              raise SystemExit("Missing local frontend assets:\n" + "\n".join(missing))
           print("All local HTML script and stylesheet references resolve.")
           PY
       - name: Static JavaScript syntax checks
