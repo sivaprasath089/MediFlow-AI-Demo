@@ -29,6 +29,11 @@ const assert = require("node:assert/strict");
   assert.ok(scriptResponse?.ok(),"workspace.js did not load successfully; status="+(scriptResponse?.status()??"no response"));
   assert.ok(destinations>=20,"Expected broad role-appropriate module navigation; found "+destinations+": "+navIds.join(", "));
   assert.match(await page.locator(".demo-banner").innerText(),/fictional/i);
+  // Visit every administrator workspace to catch module-specific render failures.
+  for(const id of navIds){
+   await page.locator(`[data-nav="${id}"]`).first().click();
+   await page.locator("#pageTitle").waitFor();
+  }
   await page.locator('[data-nav="patients"]').click();
   await page.locator("#createBtn").click();
   await page.locator("#f0").fill("SYN-TEST-100");
