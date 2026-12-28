@@ -18,6 +18,8 @@ const assert = require("node:assert/strict");
       calls.push({path, method, body, authorization: request.headers().authorization || ""});
       let data = {};
       if (path === "/auth/login") { activeRole=body.email==="nurse@example.test"?"Nurse":body.email==="doctor@example.test"?"Doctor":body.email==="store@example.test"?"Store_Officer":"Clinic_Admin"; const staffId=activeRole==="Nurse"?"nurse-1":activeRole==="Doctor"?"doctor-1":activeRole==="Store_Officer"?"store-1":"staff-1"; data = {access_token:"synthetic-"+activeRole.toLowerCase()+"-token",token_type:"bearer",expires_in:1800,user:{staff_id:staffId,display_name:"Test "+activeRole,role:activeRole,clinic_id:"clinic-1"}}; }
+      else if (path === "/auth/me") { const staffId=activeRole==="Nurse"?"nurse-1":activeRole==="Doctor"?"doctor-1":activeRole==="Store_Officer"?"store-1":"staff-1"; data = {staff_id:staffId,display_name:"Test "+activeRole,role:activeRole,clinic_id:"clinic-1",department:"Synthetic"}; }
+      else if (path === "/auth/logout" && method === "POST") data = {status:"signed_out"};
       else if (path === "/api/v1/command-center") data = {role:"Clinic_Admin",generated_at:"2026-12-28T10:00:00Z",source_coverage:{patient_flow:true},patient_flow:{appointments_today:4,arrivals_today:2,open_tasks:3,pending_handovers:1},workforce:{active_staff:8,scheduled_shifts:5},human_review_required:true};
       else if (path === "/api/v1/patients" && method === "GET") data = [{id:"patient-1",patient_number:"SYN-001",full_name:"Synthetic Patient",status:"active"}];
       else if (path === "/api/v1/patients" && method === "POST") data = {id:"patient-2",patient_number:body.patient_number,full_name:body.full_name,status:"active"};
@@ -165,6 +167,9 @@ const assert = require("node:assert/strict");
     await page.locator('[data-view="pharmacy"]').click();
     await page.locator("#replenishmentsList").waitFor({state:"visible"});
     assert.equal(await page.locator("#issueForm").evaluate(x=>x.hidden),true,"Store Officer cannot issue medication stock");
+    await page.locator("#logout").click();
+    assert.ok(calls.some(x=>x.path==="/auth/me" && x.method==="GET"),"portal must verify server identity after login");
+    assert.ok(calls.some(x=>x.path==="/auth/logout" && x.method==="POST"),"portal must revoke server session on logout");
     console.log(JSON.stringify({result:"passed",verified:["login and bearer auth","role-derived Command Center","patient directory and timeline","patient arrival","clinical encounter draft and signature","appointments","handover acknowledgement","task completion","workforce","pharmacy catalogue, batch receipt, FEFO issue, quarantine and replenishment approval","Operations Assistant review queue","role-specific form and navigation gating","memory-only token and logout on reload"]},null,2));
   } finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exit(1);});
