@@ -41,7 +41,7 @@ const assert = require("node:assert/strict");
     const collectionsText = await page.locator("#dashboardCollections").innerText();
     assert.match(collectionsText, /₹[0-9,]+/, "Command Center collections metric should render a demo currency total");
 
-    for (const view of ["overview","patients","journey","appointments","tasks","billing","arrival","employees","inventory","equipment","procurement","analytics","ledger","reviews"]) {
+    for (const view of ["overview","patients","journey","appointments","tasks","billing","arrival","employees","inventory","equipment","procurement","analytics","access","ledger","reviews"]) {
       await page.locator(`[data-view="${view}"]`).click();
       await assert.doesNotReject(() => page.locator(`#${view}.active`).waitFor({ state: "visible", timeout: 3000 }));
     }
@@ -58,6 +58,26 @@ const assert = require("node:assert/strict");
       page.locator("#exportAnalytics").click()
     ]);
     assert.equal(analyticsDownload.suggestedFilename(), "mediflow-demo-analytics.csv", "analytics export should download a CSV snapshot");
+
+    // Role-based workspace access: verify role matrix, nav filtering and blocked deep navigation.
+    await page.locator('[data-view="access"]').click();
+    await page.locator("#access.active").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#accessMatrixRows tr").count(), 8, "permission matrix should list eight demo roles");
+    assert.ok(await page.locator("#activeRolePermissions .access-chip").count() >= 15, "administrator should see the full demo workspace catalogue");
+    await page.locator("#demoRole").selectOption("doctor");
+    await page.locator("#overview.active").waitFor({ state: "visible" });
+    assert.equal(await page.locator('[data-view="billing"]').isVisible(), false, "doctor role must not see billing navigation");
+    assert.equal(await page.locator('[data-view="patients"]').isVisible(), true, "doctor role should see patient workspace");
+    await page.locator('[data-view="billing"]').evaluate(button => button.click());
+    await page.locator("#overview.active").waitFor({ state: "visible" });
+    assert.match(await page.locator("#toasts").innerText(), /Access denied/, "restricted workspace navigation should be blocked");
+    await page.locator("#demoRole").selectOption("finance");
+    assert.equal(await page.locator('[data-view="billing"]').isVisible(), true, "finance role should see billing");
+    assert.equal(await page.locator('[data-view="patients"]').isVisible(), false, "finance role must not see patient workspace");
+    await page.locator("#demoRole").selectOption("admin");
+    await page.locator('[data-view="access"]').click();
+    await page.locator("#access.active").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#accessMatrixRows tr").count(), 8, "administrator can reopen permission matrix");
 
     // Appointment status filters must work and restore the full list.
     await page.locator('[data-view="appointments"]').click();
@@ -421,6 +441,12 @@ const assert = require("node:assert/strict");
     await page.locator("#analytics.active").waitFor({ state: "visible" });
     assert.equal(await page.locator("#analyticsMetrics .metric").count(), 4, "analytics metrics should render on mobile");
     await page.locator("#homeShortcut").click();
+    await page.locator("#demoRole").selectOption("nurse");
+    await page.locator("#menu").tap();
+    await page.locator("#sidebar.open").waitFor({ state: "visible" });
+    assert.equal(await page.locator('[data-view="billing"]').isVisible(), false, "mobile nurse role must hide billing navigation");
+    assert.equal(await page.locator('[data-view="journey"]').isVisible(), true, "mobile nurse role should retain patient journey navigation");
+    await page.locator("#demoRole").selectOption("admin");
     await page.locator("#menu").tap();
     await page.locator('[data-view="equipment"]').tap();
     await page.locator("#equipment.active").waitFor({ state: "visible" });
@@ -505,7 +531,7 @@ const assert = require("node:assert/strict");
       result: "passed",
       desktop_viewport: "1440x1000",
       mobile_viewport: "390x844",
-      verified: expected.map(x => x[2]).concat(["navigation","review submit","CSV export","empty-storage recovery","mobile horizontal overflow","hospital analytics and CSV export"]),
+      verified: expected.map(x => x[2]).concat(["navigation","review submit","CSV export","empty-storage recovery","mobile horizontal overflow","hospital analytics and CSV export","role-based access matrix","role switching and restricted navigation"]),
       runtime_errors: errors
     }, null, 2));
   } finally {
