@@ -2,7 +2,8 @@
 
 A mobile-responsive, fictional-data prototype for the MediFlow AI hospital operations vision.
 
-**Live demo:** https://sivaprasath089.github.io/MediFlow-AI-Demo/
+**Live demo:** https://sivaprasath089.github.io/MediFlow-AI-Demo/  
+**Secure portal shell:** https://sivaprasath089.github.io/MediFlow-AI-Demo/portal.html (API origin intentionally unconfigured until production hosting is ready).
 
 ## Demo modules
 
@@ -28,7 +29,7 @@ This is a prototype, not a production hospital information system.
 
 - Use fictional data only. Never enter real patient, employee, clinical or financial information.
 - Demo records are stored in browser localStorage and are not shared across devices or users.
-- No production authentication, backend, tenant isolation, clinical decision support, pharmacy integration, purchasing, payment gateway or bank reconciliation is connected.
+- The demo workspaces remain browser-local and are not production authenticated. A separate secure portal shell is now available at `portal.html`; it uses the first-party API login and bearer-token contracts when configured, but its `config.js` API origin is intentionally blank until a production HTTPS API is deployed. Do not enter real patient data in the demo.
 - The activity ledger is a local demonstration and is not tamper-proof.
 - Staff credentials and stock data are illustrative and not verified.
 - Companion presence does not grant access to confidential patient information.
@@ -36,6 +37,10 @@ This is a prototype, not a production hospital information system.
 ## Optional usage analytics
 
 The demo includes optional PostHog usage analytics. Tracking starts only after a visitor explicitly accepts the consent banner. Only allowlisted workspace-view and generic action names are sent; patient details, form values, clinical information, billing amounts and assistant prompts are not collected. PostHog may process standard connection metadata. Automatic capture and session replay are disabled. Declining analytics keeps tracking disabled.
+
+## Secure portal integration boundary
+
+The separate secure portal is not the demo's data store. It uses `POST /auth/login`, short-lived in-memory bearer tokens and the authenticated `/api/v1` routes. Before enabling it, deploy the FastAPI/PostgreSQL service, set `FRONTEND_ORIGINS` to the exact GitHub Pages origin, configure `config.js` with the HTTPS API base URL, and verify TLS, rate limits, backups, monitoring and clinic bootstrap. The static site contains no API secrets. Its browser smoke test uses a mocked API and is not a production connectivity or clinical acceptance test.
 
 ## Local data reset
 
