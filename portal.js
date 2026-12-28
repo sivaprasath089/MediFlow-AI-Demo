@@ -26,6 +26,7 @@ function showApp(){
  $('#patientForm').hidden=!['Clinic_Admin','Reception'].includes(role);
  $('#arrivalWorkspace').hidden=!['Clinic_Admin','Doctor','Nurse','Reception'].includes(role);
  $('#encounterForm').hidden=!['Clinic_Admin','Doctor'].includes(role);
+ $('#medicationOrderForm').hidden=role!=='Doctor';
  $('#appointmentForm').hidden=!['Clinic_Admin','Doctor','Reception'].includes(role);
  $('#handoverForm').hidden=!clinical.includes(role);
  $('#taskForm').hidden=!(clinical.includes(role)||front.includes(role));
@@ -66,6 +67,7 @@ async function loadPatients(){
  }
  if(['Clinic_Admin','Doctor','Nurse'].includes(user.role)){
   const encounters=await api('/api/v1/encounters');$('#encountersList').innerHTML=encounters.map(x=>record('Encounter · '+x.patient_id,(x.note||'')+' · Assessment: '+(x.assessment||'—')+' · Plan: '+(x.plan||'—'),x.status,(user.role==='Clinic_Admin'||(user.role==='Doctor'&&x.author_staff_id===user.staff_id))?(x.status==='draft'?'<button class="button primary" data-sign="'+esc(x.id)+'">Sign encounter</button>':'<button class="button secondary" data-amend="'+esc(x.id)+'">Add amendment</button>'):'' )).join('')||empty('No clinical encounters yet.');
+  const orders=await api('/api/v1/medication-orders');$('#medOrdersList').innerHTML=orders.map(o=>record('Medication order · '+o.item_id,'Patient: '+o.patient_id+' · '+o.dose+' · '+o.route+' · '+o.frequency+' · '+o.duration+' · Qty '+o.quantity_prescribed+' · Dispensed '+o.quantity_dispensed,o.status,user.role==='Doctor'&&o.status==='draft'&&o.prescribed_by===user.staff_id?'<button class="button primary" data-medorder-sign="'+esc(o.id)+'">Sign medication order</button>':'')).join('')||empty('No medication orders.');
  }
 }
 async function loadTimeline(id){
@@ -91,6 +93,7 @@ async function loadPharmacy(){
   const sets=await Promise.all(rows.map(m=>api('/api/v1/pharmacy/items/'+encodeURIComponent(m.id)+'/batches')));
   const batches=sets.flat();$('#batchesList').innerHTML=batches.map(b=>record('Batch '+b.batch_number,'Item: '+b.item_id+' · Expires: '+date(b.expiry_date)+' · Available: '+b.quantity_available+' / '+b.quantity_received,b.status,['available'].includes(b.status)?'<button class="button secondary" data-restrict="'+esc(b.id)+'" data-restriction="quarantined">Quarantine</button><button class="button secondary" data-restrict="'+esc(b.id)+'" data-restriction="recalled">Recall</button>':'')).join('')||empty('No stock batches received.');
   const requests=await api('/api/v1/pharmacy/replenishments');$('#replenishmentsList').innerHTML=requests.map(r=>record('Replenishment · '+r.item_name,r.item_code+' · Qty '+r.requested_quantity+' · '+r.reason,r.status,(user.role==='Clinic_Admin'||user.role==='Store_Officer')&&r.status==='pending'&&r.requested_by!==user.staff_id?'<button class="button primary" data-replenishment="'+esc(r.id)+'" data-decision="approved">Approve</button><button class="button secondary" data-replenishment="'+esc(r.id)+'" data-decision="rejected">Reject</button>':'')).join('')||empty('No replenishment requests.');
+  const orders=await api('/api/v1/medication-orders');$('#medicationsList').insertAdjacentHTML('beforeend','<h3>Signed medication orders for dispensing</h3>'+orders.map(o=>record('Order '+o.id,'Patient: '+o.patient_id+' · Item: '+o.item_id+' · '+o.dose+' · Remaining: '+o.quantity_remaining,o.status)).join(''));
  }
 }
 async function loadRecommendations(){
@@ -125,6 +128,7 @@ async function attendance(type){try{await api('/api/v1/workforce/attendance',{me
 $('#medicationForm').onsubmit=async e=>{e.preventDefault();try{const b=formObject(e.currentTarget);b.reorder_level=Number(b.reorder_level);await submitForm(e.currentTarget,'/api/v1/pharmacy/items',x=>x.reorder_level=Number(x.reorder_level));await loadPharmacy()}catch(x){toast(x.message)}};
 $('#batchForm').onsubmit=async e=>{e.preventDefault();try{const b=formObject(e.currentTarget);const id=b.item_id;delete b.item_id;b.quantity=Number(b.quantity);b.expiry_date=new Date(b.expiry_date+'T23:59:59Z').toISOString();await submitForm(e.currentTarget,'/api/v1/pharmacy/items/'+encodeURIComponent(id)+'/batches',x=>{x.quantity=Number(x.quantity);x.expiry_date=b.expiry_date});await loadPharmacy()}catch(x){toast(x.message)}};
 $('#issueForm').onsubmit=async e=>{e.preventDefault();try{const b=formObject(e.currentTarget);const id=b.item_id;delete b.item_id;b.quantity=Number(b.quantity);await submitForm(e.currentTarget,'/api/v1/pharmacy/items/'+encodeURIComponent(id)+'/issue',x=>x.quantity=Number(x.quantity));await loadPharmacy()}catch(x){toast(x.message)}};
+$('#medicationOrderForm').onsubmit=async e=>{e.preventDefault();try{await submitForm(e.currentTarget,'/api/v1/medication-orders',b=>b.quantity_prescribed=Number(b.quantity_prescribed));await loadPatients()}catch(x){toast(x.message)}};
 $('#replenishmentForm').onsubmit=async e=>{e.preventDefault();try{const b=formObject(e.currentTarget);b.quantity=Number(b.quantity);await submitForm(e.currentTarget,'/api/v1/pharmacy/replenishments',x=>x.quantity=Number(x.quantity));await loadPharmacy()}catch(x){toast(x.message)}};
 
 $('#generateInsights').onclick=async()=>{try{const d=await api('/api/v1/operations-assistant/insights',{method:'POST'});toast(d.count+' new review finding(s) created.');await loadRecommendations()}catch(e){toast(e.message)}};
@@ -132,6 +136,7 @@ document.addEventListener('click',async e=>{
  const timeline=e.target.closest('[data-timeline]');if(timeline){try{await loadTimeline(timeline.dataset.timeline)}catch(x){toast(x.message)}}
  const handover=e.target.closest('[data-handover]');if(handover){const note=prompt('Add a short acknowledgement note:');if(!note)return;try{await api('/api/v1/handovers/'+encodeURIComponent(handover.dataset.handover)+'/decision',{method:'POST',body:JSON.stringify({decision:'accepted',note})});toast('Handover acknowledged.');await loadHandovers()}catch(x){toast(x.message)}}
  const task=e.target.closest('[data-task]');if(task){const note=prompt('Completion note:');if(!note)return;try{await api('/api/v1/tasks/'+encodeURIComponent(task.dataset.task)+'/complete',{method:'POST',body:JSON.stringify({completion_note:note})});toast('Task completed.');await loadTasks()}catch(x){toast(x.message)}}
+ const medsign=e.target.closest('[data-medorder-sign]');if(medsign){if(!confirm('Sign this medication order? Pharmacy dispensing will be limited to this signed quantity and item.'))return;try{await api('/api/v1/medication-orders/'+encodeURIComponent(medsign.dataset.medorderSign)+'/sign',{method:'POST',body:'{}'});toast('Medication order signed.');await loadPatients()}catch(x){toast(x.message)}}
  const sign=e.target.closest('[data-sign]');if(sign){if(!confirm('Sign this clinical encounter? The signed record becomes immutable; corrections must be appended as amendments.'))return;try{await api('/api/v1/encounters/'+encodeURIComponent(sign.dataset.sign)+'/sign',{method:'POST',body:'{}'});toast('Encounter signed and locked.');await loadPatients()}catch(x){toast(x.message)}}
  const amend=e.target.closest('[data-amend]');if(amend){const reason=prompt('Reason for amendment:');if(!reason)return;const amendment_text=prompt('Append the amendment text:');if(!amendment_text)return;try{await api('/api/v1/encounters/'+encodeURIComponent(amend.dataset.amend)+'/amendments',{method:'POST',body:JSON.stringify({reason,amendment_text})});toast('Amendment appended; original signed note remains unchanged.');await loadPatients()}catch(x){toast(x.message)}}
  const restrict=e.target.closest('[data-restrict]');if(restrict){const note=prompt('Reason for restricting this batch:');if(!note)return;try{await api('/api/v1/pharmacy/batches/'+encodeURIComponent(restrict.dataset.restrict)+'/restrict',{method:'POST',body:JSON.stringify({decision:restrict.dataset.restriction,note})});toast('Batch restricted.');await loadPharmacy()}catch(x){toast(x.message)}}
