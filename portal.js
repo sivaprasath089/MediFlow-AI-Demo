@@ -106,10 +106,10 @@ async function submitForm(form,path,convert){
 }
 $('#loginForm').addEventListener('submit',async e=>{
  e.preventDefault();$('#loginError').textContent='';
- try{const result=await api('/auth/login',{method:'POST',body:JSON.stringify(formObject(e.currentTarget))});token=result.access_token;user=result.user;window.__mediflowStaffId=result.user.staff_id||null;showApp();setView('overview');}
+ try{const result=await api('/auth/login',{method:'POST',body:JSON.stringify(formObject(e.currentTarget))});token=result.access_token;user=await api('/auth/me');window.__mediflowStaffId=user.staff_id||null;showApp();setView('overview');}
  catch(err){$('#loginError').textContent=err.message}
 });
-$('#logout').addEventListener('click',()=>{token='';user=null;showAuth();toast('Signed out.');});
+$('#logout').addEventListener('click',async()=>{try{if(token)await api('/auth/logout',{method:'POST'})}catch(e){/* Always clear the local credential, even if the API is unreachable. */}finally{token='';user=null;window.__mediflowStaffId=null;showAuth();toast('Signed out.');}});
 document.querySelectorAll('.navitem').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
 $('#refreshOverview').onclick=()=>loadOverview().catch(e=>toast(e.message));
 $('#refreshPatients').onclick=()=>loadPatients().catch(e=>toast(e.message));
