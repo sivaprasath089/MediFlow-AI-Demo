@@ -191,10 +191,11 @@ const assert = require("node:assert/strict");
 
     // Task assignment, approval and status must persist across a page reload.
     await page.locator('[data-view="tasks"]').click();
-    const firstTaskId = await page.locator("#taskGrid [data-reassign]").first().getAttribute("data-reassign");
+    const firstTask = page.locator("#taskGrid article").filter({ hasText: "Confirm today's unconfirmed appointments" });
+    const firstTaskId = await firstTask.locator("[data-reassign]").getAttribute("data-reassign");
     page.once("dialog", dialog => dialog.accept("QA Coordinator"));
-    await page.locator(`#taskGrid [data-reassign="${firstTaskId}"]`).click();
-    await page.locator("#taskGrid").getByText("QA Coordinator").waitFor({ state: "visible" });
+    await firstTask.locator("[data-reassign]").click();
+    await firstTask.getByText("QA Coordinator").waitFor({ state: "visible" });
     await page.locator(`#taskGrid [data-approve="${firstTaskId}"]`).click();
     await page.reload({ waitUntil: "networkidle" });
     await page.locator('[data-view="tasks"]').click();
