@@ -655,7 +655,7 @@ function applyDemoRole(role,record=true){
  const picker=$("#demoRole");if(picker)picker.value=role;
  const label=roleDefinitions[role].label;
  const user=$("#sidebar .user");if(user){const name=user.querySelector("b"),sub=user.querySelector("small");if(name)name.textContent=role==="admin"?"Asha Raman":"Demo "+label;if(sub)sub.textContent=label+" · Demo";}
- $("[data-view]").forEach(button=>{const allowed=canAccessView(button.dataset.view);button.hidden=!allowed;button.disabled=!allowed;button.classList.toggle("access-denied",!allowed);button.setAttribute("aria-hidden",String(!allowed));});
+ $$("[data-view]").forEach(button=>{const allowed=canAccessView(button.dataset.view);button.hidden=!allowed;button.disabled=!allowed;button.classList.toggle("access-denied",!allowed);button.setAttribute("aria-hidden",String(!allowed));});
  if(record&&typeof addLedgerEvent==="function")addLedgerEvent("Demo role switched",label,"Local role simulation");
  renderAccess();
  const current=document.querySelector(".view.active")?.id;
