@@ -431,7 +431,7 @@ function assistantBuildAnswer(question){
   if(!canAccessView("appointments"))return deny("appointment records");
   const unconfirmed=appointments.filter(x=>x.status==="Unconfirmed"),confirmed=appointments.filter(x=>x.status==="Confirmed"),completed=appointments.filter(x=>x.status==="Completed");
   result={title:"Appointment operations",text:"There are "+appointments.length+" appointments in the current fictional schedule: "+unconfirmed.length+" awaiting confirmation, "+confirmed.length+" confirmed and "+completed.length+" completed. No patients were contacted and no appointment status was changed.",target:"appointments",evidence:["Appointments workspace · current browser demo records","Status counts are calculated from the appointments array at question time."]};
-  const requestsTask=/\\b(?:prepare|create|draft|make|add)\\s+(?:(?:me|us)\\s+)?(?:a\\s+)?task\\b/.test(q);\n  if(requestsTask){
+  const requestsTask=/\b(?:prepare|create|draft|make|add)\s+(?:(?:me|us)\s+)?(?:a\s+)?task\b/.test(q);
    if(!canAccessView("tasks"))return deny("task coordination");
    const id="AI-"+Date.now();
    tasks.unshift({id,type:"AI-PREPARED TASK",title:"Review unconfirmed appointments",desc:"Review "+unconfirmed.length+" unconfirmed demo bookings and confirm the appropriate next step. Prepared by the Operations Assistant; requires staff review.",owner:label,due:"Today",status:"Needs approval"});
