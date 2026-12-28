@@ -37,7 +37,16 @@ const assert = require("node:assert/strict");
   await page.locator("#f3").fill("9000000099");
   await page.locator("#f4").fill("Active");
   await page.getByRole("button",{name:"Save record"}).click();
-  await page.getByText("Synthetic QA Patient").waitFor();
+  await page.waitForTimeout(150);
+  const createDiagnostics=await page.evaluate(()=>({
+   activeTitle:document.querySelector("#pageTitle")?.textContent,
+   modalHidden:document.querySelector("#modalLayer")?.hidden,
+   rows:document.querySelectorAll("#viewRoot tbody tr").length,
+   viewText:document.querySelector("#viewRoot")?.innerText.slice(0,1200),
+   saved:localStorage.getItem("mediflow_complete_workspace_demo_v1")
+  }));
+  assert.ok(await page.getByText("Synthetic QA Patient").count()>0,
+   "Patient create did not render. Diagnostics: "+JSON.stringify(createDiagnostics)+" Runtime errors: "+errors.join(" | "));
   await page.reload();await page.locator('[data-nav="patients"]').click();
   await page.getByText("Synthetic QA Patient").waitFor();
   // Filtering must preserve the source row index when editing a filtered result.
