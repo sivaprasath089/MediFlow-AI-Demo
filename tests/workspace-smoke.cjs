@@ -47,6 +47,7 @@ const assert = require("node:assert/strict");
   }));
   assert.ok(await page.getByText("Synthetic QA Patient").count()>0,
    "Patient create did not render. Diagnostics: "+JSON.stringify(createDiagnostics)+" Runtime errors: "+errors.join(" | "));
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("mediflow_complete_workspace_demo_v1")).events[0].title),"Record created","new patient submission must create a new record, not edit the first seeded row");
   await page.reload();await page.locator('[data-nav="patients"]').click();
   await page.getByText("Synthetic QA Patient").waitFor();
   // Filtering must preserve the source row index when editing a filtered result.
