@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
   const browser = await chromium.launch({ headless: true });
   const errors = [];
   try {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, hasTouch: true });
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, hasTouch: true, acceptDownloads: true });
     const page = await context.newPage();
     page.on("pageerror", error => errors.push("pageerror: "+error.message));
     page.on("console", message => { if (message.type() === "error") errors.push("console: "+message.text()); });
