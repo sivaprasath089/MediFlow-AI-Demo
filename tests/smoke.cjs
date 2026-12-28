@@ -303,7 +303,8 @@ const assert = require("node:assert/strict");
     const appendedAmendment = observationAfterAmendment["DEMO-P001"].find(event => event.amendsEventId === originalObservation.id);
     assert.equal(preservedOriginal.detail, originalObservation.detail, "original observation must remain unchanged");
     assert.match(appendedAmendment?.detail || "", /Corrected value: 36\.9 °C.*Transcription correction for QA/);
-    await page.locator("#journeyTimeline").getByText("Superseded · see appended amendment").waitFor({ state: "visible" });
+    const originalObservationCard = page.locator('#journeyTimeline article:has(h3:text-is("Temperature"))');
+    await originalObservationCard.getByText("Superseded · see appended amendment", { exact: true }).waitFor({ state: "visible" });
     await page.locator("#journeyTimeline").getByText("Amendment: Temperature").waitFor({ state: "visible" });
 
     // Department transfers remain pending until a receiving staff member explicitly acknowledges them.
