@@ -38,6 +38,10 @@ This is a prototype, not a production hospital information system.
 
 The demo includes optional PostHog usage analytics. Tracking starts only after a visitor explicitly accepts the consent banner. Only allowlisted workspace-view and generic action names are sent; patient details, form values, clinical information, billing amounts and assistant prompts are not collected. PostHog may process standard connection metadata. Automatic capture and session replay are disabled. Declining analytics keeps tracking disabled.
 
+## Secure portal workspaces
+
+The separate authenticated portal shell includes the persistent API-facing views for patient registration and timeline, patient arrivals, clinician encounter drafts/signatures/amendments, doctor-signed medication orders, appointments, care-team handovers, tasks, workforce attendance/shifts, pharmacy catalogue/batches/FEFO dispensing/quarantine/replenishment and the human-reviewed Operations Assistant. The UI hides controls outside the relevant role; the API remains the authority for permissions. Store Officers can manage inventory and independent replenishment review but cannot issue medication stock. Medication dispensing requires a matching signed doctor order and is quantity-limited.
+
 ## Secure portal integration boundary
 
 The separate secure portal is not the demo's data store. It uses `POST /auth/login`, short-lived in-memory bearer tokens and the authenticated `/api/v1` routes. Before enabling it, deploy the FastAPI/PostgreSQL service, set `FRONTEND_ORIGINS` to the exact GitHub Pages origin, configure `config.js` with the HTTPS API base URL, and verify TLS, rate limits, backups, monitoring and clinic bootstrap. The static site contains no API secrets. Its browser smoke test uses a mocked API and is not a production connectivity or clinical acceptance test.
