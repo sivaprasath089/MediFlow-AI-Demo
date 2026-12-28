@@ -606,7 +606,7 @@ const assert = require("node:assert/strict");
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator("#demoRole").selectOption("admin");
-    await page.locator("#overview.active").waitFor({ state: "visible" });
+    await page.locator("#patients.active").waitFor({ state: "visible" });
     const adminViews = ["overview","patients","journey","appointments","tasks","billing","doctors","arrival","employees","inventory","equipment","procurement","analytics","access","ledger","reviews"];
     for (const view of adminViews) {
       assert.equal(await page.locator(`[data-view="${view}"]`).isVisible(), true,
@@ -617,7 +617,7 @@ const assert = require("node:assert/strict");
     await page.locator("body.nav-open #sidebar.open").waitFor({ state: "visible" });
     await page.locator("#sidebarBackdrop").tap({ position: { x: 360, y: 420 } });
     await page.locator("body:not(.nav-open)").waitFor({ state: "visible" });
-    assert.equal(await page.locator("#overview").evaluate(el => el.classList.contains("active")), true,
+    assert.equal(await page.locator("#patients").evaluate(el => el.classList.contains("active")), true,
       "outside tap should close the drawer and preserve the current workspace");
     assert.equal(await page.locator("#menu").getAttribute("aria-expanded"), "false");
 
