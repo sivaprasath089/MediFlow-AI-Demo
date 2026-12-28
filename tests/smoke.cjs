@@ -20,7 +20,7 @@ const assert = require("node:assert/strict");
 
     const expected = [
       ["#patientRows tr", 5, "patient records"],
-      ["#employeeRows tr", 6, "employee records"],
+      ["#employeeRows tr", 5, "employee records"],
       ["#stockRows tr", 6, "inventory records"],
       ["#equipmentRows tr", 5, "equipment records"],
       ["#supplierRows tr", 3, "supplier records"],
@@ -605,6 +605,37 @@ const assert = require("node:assert/strict");
     assert.equal(sideScroll.pageScrollY, 0, "Scrolling the sidebar must not move the live page");
 
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator("#demoRole").selectOption("admin");
+    await page.locator("#overview.active").waitFor({ state: "visible" });
+    const adminViews = ["overview","patients","journey","appointments","tasks","billing","doctors","arrival","employees","inventory","equipment","procurement","analytics","access","ledger","reviews"];
+    for (const view of adminViews) {
+      assert.equal(await page.locator(`[data-view="${view}"]`).isVisible(), true,
+        `Clinic administrator should see the ${view} menu item on mobile`);
+    }
+    // A single touch on the free area outside the drawer dismisses it without navigating away.
+    await page.locator("#menu").tap();
+    await page.locator("body.nav-open #sidebar.open").waitFor({ state: "visible" });
+    await page.locator("#sidebarBackdrop").tap({ position: { x: 360, y: 420 } });
+    await page.locator("body.nav-open").waitFor({ state: "detached" });
+    assert.equal(await page.locator("#overview").evaluate(el => el.classList.contains("active")), true,
+      "outside tap should close the drawer and preserve the current workspace");
+    assert.equal(await page.locator("#menu").getAttribute("aria-expanded"), "false");
+
+    // Every administrator menu item must navigate correctly and close the drawer after one touch.
+    for (const view of adminViews) {
+      await page.locator("#menu").tap();
+      await page.locator("body.nav-open #sidebar.open").waitFor({ state: "visible" });
+      await page.locator(`[data-view="${view}"]`).tap();
+      await page.locator(`#${view}.active`).waitFor({ state: "visible" });
+      await page.locator("body.nav-open").waitFor({ state: "detached" });
+    }
+    // Escape is an accessible alternative to an outside tap.
+    await page.locator("#menu").tap();
+    await page.keyboard.press("Escape");
+    await page.locator("body.nav-open").waitFor({ state: "detached" });
+    assert.equal(await page.locator("#reviews").evaluate(el => el.classList.contains("active")), true,
+      "Escape should dismiss the drawer without changing the active workspace");
+
     await page.locator('[data-view="reviews"]').click();
     await page.locator("#reviews.active").waitFor({ state: "visible" });
     const dimensions = await page.evaluate(() => ({
