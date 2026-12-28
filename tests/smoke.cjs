@@ -603,6 +603,9 @@ const assert = require("node:assert/strict");
     assert.ok(sideScroll.panelScrollTop > 0, "Sidebar scroll container should accept scrolling");
     assert.equal(sideScroll.overscrollBehaviorY, "contain", "Sidebar should contain scroll chaining");
     assert.equal(sideScroll.pageScrollY, 0, "Scrolling the sidebar must not move the live page");
+    // Close the drawer opened for the short-height scroll test before starting the dedicated outside-tap test.
+    await page.locator("#sidebarBackdrop").tap({ position: { x: 360, y: 420 } });
+    await page.locator("body:not(.nav-open)").waitFor({ state: "visible" });
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator("#demoRole").selectOption("admin");
