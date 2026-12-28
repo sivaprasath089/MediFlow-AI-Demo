@@ -425,7 +425,7 @@ function exportCSV(){let rows=[["Patient","Patient ID","Doctor","Time","Visit ty
 function assistantBuildAnswer(question){
  const q=question.toLowerCase(),role=roleDefinitions[activeDemoRole],label=role?.label||"Demo staff";
  const has=(...words)=>words.some(word=>q.includes(word));
- const result={title:"Operations insight",text:"I can summarize the operational records available to your current demo role. Try asking about appointments, tasks, inventory, equipment, billing or procurement.",target:null,evidence:[]};
+ let result={title:"Operations insight",text:"I can summarize the operational records available to your current demo role. Try asking about appointments, tasks, inventory, equipment, billing or procurement.",target:null,evidence:[]};
  const deny=area=>({title:"Permission-limited answer",text:"Your current demo role ("+label+") does not have access to "+area+" in this prototype. Switch to an authorized demo role to review those records.",target:"access",evidence:["Role permissions are simulated in this browser; production authorization must be enforced by a backend."]});
  if(has("appointment","booking","schedule","unconfirmed")){
   if(!canAccessView("appointments"))return deny("appointment records");
