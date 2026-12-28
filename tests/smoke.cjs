@@ -164,6 +164,24 @@ const assert = require("node:assert/strict");
     const savedJourney = await page.evaluate(() => JSON.parse(localStorage.getItem("mediflow_demo_journey_v1") || "{}"));
     assert.ok(savedJourney["DEMO-P001"].some(event => event.title === "Patient arrived"), "arrival should persist in patient journey storage");
 
+    // Medication administration is a distinct event and retains its authorised order reference.
+    const medicationAnswers = ["DEMO-P001", "5", "QA Nurse · Staff Nurse", "Ward 2", "ORD-QA-001", "Demo medicine 250 mg", "1 tablet · oral", "Given"];
+    const medicationDialogHandler = async dialog => {
+      await dialog.accept(medicationAnswers.shift() ?? "");
+      if (medicationAnswers.length === 0) page.off("dialog", medicationDialogHandler);
+    };
+    page.on("dialog", medicationDialogHandler);
+    await page.locator("#recordCareEvent").click();
+    assert.equal(medicationAnswers.length, 0, "all medication administration prompts should be completed");
+    const medicationHistory = await page.evaluate(() => JSON.parse(localStorage.getItem("mediflow_demo_journey_v1") || "{}"));
+    assert.ok(medicationHistory["DEMO-P001"].some(event => event.type === "Medication" && event.detail.includes("ORD-QA-001") && event.detail.includes("Given")), "medication event must preserve order reference and administration status");
+    await page.locator('[data-view="journey"]').click();
+    await page.locator("#journeyFilters [data-jfilter='Medication']").click();
+    await page.locator("#journeyTimeline").getByText("Medication administration").waitFor({ state: "visible" });
+    assert.match(await page.locator("#journeyTimeline").innerText(), /ORD-QA-001.*Demo medicine 250 mg.*Given/);
+    await page.locator("#journeyFilters [data-jfilter='All']").click();
+
+
     // Department transfers remain pending until a receiving staff member explicitly acknowledges them.
     const transferAnswers = ["Reception", "Ward 2", "Clinical review", "QA Sending Nurse", "QA Receiving Nurse"];
     const transferDialogHandler = async dialog => {
