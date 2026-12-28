@@ -40,6 +40,22 @@ const assert = require("node:assert/strict");
   await page.getByText("Synthetic QA Patient").waitFor();
   await page.reload();await page.locator('[data-nav="patients"]').click();
   await page.getByText("Synthetic QA Patient").waitFor();
+  // Filtering must preserve the source row index when editing a filtered result.
+  await page.locator("#tableSearch").fill("SYN-001");
+  await page.locator('[data-edit="1"]').click();
+  await page.locator("#f1").fill("Aarav Kumar Updated");
+  await page.getByRole("button",{name:"Save record"}).click();
+  await page.getByText("Aarav Kumar Updated").waitFor();
+  assert.equal(await page.getByText("Synthetic QA Patient").count(),1,"editing a filtered row must not overwrite another patient");
+  // Status filtering is a real filter, not a decorative select.
+  await page.locator("#tableSearch").fill("");
+  await page.locator("#statusFilter").selectOption("Follow-up");
+  assert.equal(await page.locator("tbody tr").count(),1,"status filter should return only matching records");
+  await page.locator("#statusFilter").selectOption("");
+  // Global module search should navigate, not accidentally open a create form.
+  await page.locator("#globalSearch").fill("patients");
+  await page.locator(".module-card[data-nav='patients']").click();
+  assert.equal(await page.locator("#modalLayer").evaluate(el=>el.hidden),true,"search navigation must not open a create dialog");
   await page.locator("#themeBtn").click();assert.ok(await page.locator("body").evaluate(el=>el.classList.contains("light")));
   await page.locator("#userBtn").click();await page.getByText("Viewing Doctor demo workspace.").waitFor();
   assert.ok(await page.locator('[data-nav="patients"]').count()>0);
