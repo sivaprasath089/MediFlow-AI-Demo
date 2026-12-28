@@ -275,6 +275,37 @@ const assert = require("node:assert/strict");
     await page.locator("#journeyFilters [data-jfilter='All']").click();
 
 
+    // Structured observations retain value, unit, measurement time and author; corrections append without rewriting history.
+    const observationAnswers = ["Temperature", "36.8", "°C", "2026-12-28 10:00", "QA Nurse · Staff Nurse", "Ward 2"];
+    const observationDialogHandler = async dialog => {
+      await dialog.accept(observationAnswers.shift() ?? "");
+      if (observationAnswers.length === 0) page.off("dialog", observationDialogHandler);
+    };
+    page.on("dialog", observationDialogHandler);
+    await page.locator("#recordObservation").click();
+    assert.equal(observationAnswers.length, 0, "all structured observation prompts should be completed");
+    await page.locator("#journeyTimeline").getByText("Temperature").waitFor({ state: "visible" });
+    const observationBeforeAmendment = await page.evaluate(() => JSON.parse(localStorage.getItem("mediflow_demo_journey_v1") || "{}"));
+    const originalObservation = observationBeforeAmendment["DEMO-P001"].find(event => event.type === "Observation" && event.title === "Temperature");
+    assert.ok(originalObservation?.id, "observation should have a stable event ID");
+    assert.match(originalObservation.detail, /36\.8 °C.*2026-12-28 10:00.*QA Nurse.*Ward 2/);
+
+    const amendmentAnswers = ["36.9", "°C", "Transcription correction for QA", "QA Nurse · Staff Nurse"];
+    const amendmentDialogHandler = async dialog => {
+      await dialog.accept(amendmentAnswers.shift() ?? "");
+      if (amendmentAnswers.length === 0) page.off("dialog", amendmentDialogHandler);
+    };
+    page.on("dialog", amendmentDialogHandler);
+    await page.locator(`[data-amend-observation="${originalObservation.id}"]`).click();
+    assert.equal(amendmentAnswers.length, 0, "all observation amendment prompts should be completed");
+    const observationAfterAmendment = await page.evaluate(() => JSON.parse(localStorage.getItem("mediflow_demo_journey_v1") || "{}"));
+    const preservedOriginal = observationAfterAmendment["DEMO-P001"].find(event => event.id === originalObservation.id);
+    const appendedAmendment = observationAfterAmendment["DEMO-P001"].find(event => event.amendsEventId === originalObservation.id);
+    assert.equal(preservedOriginal.detail, originalObservation.detail, "original observation must remain unchanged");
+    assert.match(appendedAmendment?.detail || "", /Corrected value: 36\.9 °C.*Transcription correction for QA/);
+    await page.locator("#journeyTimeline").getByText("Superseded · see appended amendment").waitFor({ state: "visible" });
+    await page.locator("#journeyTimeline").getByText("Amendment: Temperature").waitFor({ state: "visible" });
+
     // Department transfers remain pending until a receiving staff member explicitly acknowledges them.
     const transferAnswers = ["Reception", "Ward 2", "Clinical review", "QA Sending Nurse", "QA Receiving Nurse"];
     const transferDialogHandler = async dialog => {
