@@ -55,10 +55,10 @@ async function loadTimeline(id){
 }
 async function loadAppointments(){const rows=await api('/api/v1/appointments');$('#appointmentsList').innerHTML=rows.map(a=>record(a.department+' · '+a.visit_type,'Patient: '+a.patient_id+' · Doctor: '+a.doctor_subject+' · '+date(a.start_at),a.status)).join('')||empty('No appointments found.')}
 async function loadHandovers(){
- const rows=await api('/api/v1/handovers');$('#handoversList').innerHTML=rows.map(h=>record('Patient '+h.patient_id,h.summary+' · Pending: '+h.pending_responsibilities+' · From '+h.from_staff_id+' to '+h.to_staff_id,h.status,h.status==='pending'&&h.to_staff_id===window.__mediflowStaffId?'<button class="button primary" data-handover="'+esc(h.id)+'">Acknowledge</button>':'' )).join('')||empty('No handovers visible to this account.');
+ const rows=await api('/api/v1/handovers');$('#handoversList').innerHTML=rows.map(h=>record('Patient '+h.patient_id,h.summary+' · Pending: '+h.pending_responsibilities+' · From '+h.from_staff_id+' to '+h.to_staff_id,h.status,h.status==='pending'&&(user.role==='Clinic_Admin'||h.to_staff_id===window.__mediflowStaffId)?'<button class="button primary" data-handover="'+esc(h.id)+'">Acknowledge</button>':'' )).join('')||empty('No handovers visible to this account.');
 }
 async function loadTasks(){
- const rows=await api('/api/v1/tasks');$('#tasksList').innerHTML=rows.map(t=>record(t.title,(t.description||'')+' · Owner: '+t.owner_staff_id+' · Due: '+date(t.due_at),t.status,t.status==='open'&&t.owner_staff_id===window.__mediflowStaffId?'<button class="button secondary" data-task="'+esc(t.id)+'">Complete</button>':'' )).join('')||empty('No tasks visible to this account.');
+ const rows=await api('/api/v1/tasks');$('#tasksList').innerHTML=rows.map(t=>record(t.title,(t.description||'')+' · Owner: '+t.owner_staff_id+' · Due: '+date(t.due_at),t.status,t.status==='open'&&(user.role==='Clinic_Admin'||t.owner_staff_id===window.__mediflowStaffId)?'<button class="button secondary" data-task="'+esc(t.id)+'">Complete</button>':'' )).join('')||empty('No tasks visible to this account.');
 }
 async function loadWorkforce(){
  const [staff,shifts]=await Promise.all([api('/api/v1/workforce/staff'),api('/api/v1/workforce/shifts')]);
