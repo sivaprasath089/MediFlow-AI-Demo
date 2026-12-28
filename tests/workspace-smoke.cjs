@@ -4,15 +4,31 @@ const assert = require("node:assert/strict");
  const browser=await chromium.launch({headless:true});
  try{
   const page=await browser.newPage({viewport:{width:1365,height:900}});
-  const errors=[];page.on("pageerror",e=>errors.push(e.message));
+  const errors=[],consoleErrors=[],failedRequests=[];
+  page.on("pageerror",e=>errors.push(e.stack||e.message));
+  page.on("console",m=>{if(m.type()==="error")consoleErrors.push(m.text())});
+  page.on("requestfailed",r=>failedRequests.push({url:r.url(),error:r.failure()?.errorText}));
+  const workspaceScript=page.waitForResponse(r=>r.url().endsWith("/workspace.js"),{timeout:10000}).catch(()=>null);
   await page.goto("http://127.0.0.1:4173/workspace.html",{waitUntil:"networkidle"});
   await page.getByRole("heading",{name:"Command Center"}).waitFor();
-  await page.locator('[data-nav="command"]').waitFor({state:"attached"});
-  assert.match(await page.locator(".demo-banner").innerText(),/fictional/i);
+  await page.waitForTimeout(500);
+  const scriptResponse=await workspaceScript;
+  const diagnostics=await page.evaluate(()=>({
+   readyState:document.readyState,
+   scriptTags:[...document.scripts].map(s=>({src:s.src,defer:s.defer})),
+   navCount:document.querySelectorAll("[data-nav]").length,
+   navigationExists:!!document.querySelector("#navigation"),
+   title:document.querySelector("#pageTitle")?.textContent,
+   bodyText:document.body.innerText.slice(0,500)
+  }));
   const destinations=await page.locator("[data-nav]").count();
   const navIds=await page.locator("[data-nav]").evaluateAll(nodes=>nodes.map(node=>node.getAttribute("data-nav")));
-  if(destinations<20) console.error("Workspace navigation diagnostic",JSON.stringify({destinations,navIds,errors}));
-  assert.ok(destinations>=20,`Expected broad role-appropriate module navigation; found ${destinations}: ${navIds.join(", ")}`);
+  if(!scriptResponse||!scriptResponse.ok()||destinations<20||errors.length){
+   console.error("Workspace startup diagnostic",JSON.stringify({scriptStatus:scriptResponse?.status()??null,diagnostics,destinations,navIds,errors,consoleErrors,failedRequests}));
+  }
+  assert.ok(scriptResponse?.ok(),"workspace.js did not load successfully; status="+(scriptResponse?.status()??"no response"));
+  assert.ok(destinations>=20,"Expected broad role-appropriate module navigation; found "+destinations+": "+navIds.join(", "));
+  assert.match(await page.locator(".demo-banner").innerText(),/fictional/i);
   await page.locator('[data-nav="patients"]').click();
   await page.locator("#createBtn").click();
   await page.locator("#f0").fill("SYN-TEST-100");

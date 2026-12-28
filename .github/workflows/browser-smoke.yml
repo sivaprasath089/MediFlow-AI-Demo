@@ -31,7 +31,13 @@ jobs:
           done
           cat /tmp/mediflow-http.log
           exit 1
-      - name: Run browser smoke tests
+      - name: Static JavaScript syntax checks
+        run: |
+          node --check script.js
+          node --check auth.js
+          node --check portal.js
+          node --check workspace.js
+      - name: Run browser regression tests
         run: |
           node tests/smoke.cjs
           node tests/portal-smoke.cjs
