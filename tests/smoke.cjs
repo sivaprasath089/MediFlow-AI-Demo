@@ -276,13 +276,20 @@ const assert = require("node:assert/strict");
     const openingCentral = await page.evaluate(() => {
       const item = stockItems.find(x => x.id === "STK-001");
       item.expiry = "2020-01";
+      item.lots.forEach(lot => { lot.expiry = "2020-01"; });
       renderStock();
       return item.central;
     });
     await page.locator("#stockRows").getByText("Expired · blocked").waitFor({ state: "visible" });
     page.removeAllListeners("dialog");
-    page.once("dialog", dialog => dialog.accept("STK-001"));
+    const blockedTransferAnswers = ["STK-001", "5", "Emergency"];
+    const blockedTransferHandler = async dialog => {
+      await dialog.accept(blockedTransferAnswers.shift() ?? "");
+      if (blockedTransferAnswers.length === 0) page.off("dialog", blockedTransferHandler);
+    };
+    page.on("dialog", blockedTransferHandler);
     await page.evaluate(() => transferStock());
+    assert.equal(blockedTransferAnswers.length, 0, "blocked transfer prompts should be completed");
     const afterBlockedTransfer = await page.evaluate(() => stockItems.find(x => x.id === "STK-001").central);
     assert.equal(afterBlockedTransfer, openingCentral, "expired stock must not be transferred");
 
