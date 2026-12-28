@@ -111,7 +111,7 @@ const assert = require("node:assert/strict");
     await page.locator("#demoRole").selectOption("finance");
     await page.locator("#question").fill("Show me patient records");
     await page.locator("#ask button[type='submit']").click();
-    assert.match(await page.locator("#assistantResultText").innerText(), /does not have access to patient records/);
+    assert.match(await page.locator("#assistantResultText").innerText(), /does not have access to patient(?: and care-journey)? records/);
     await page.locator("#question").fill("Summarize outstanding invoices");
     await page.locator("#ask button[type='submit']").click();
     assert.match(await page.locator("#assistantResultTitle").innerText(), /Billing & payment status/);
