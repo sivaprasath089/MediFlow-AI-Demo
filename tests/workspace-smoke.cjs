@@ -11,6 +11,17 @@ const assert = require("node:assert/strict");
   const workspaceScript=page.waitForResponse(r=>r.url().endsWith("/workspace.js"),{timeout:10000}).catch(()=>null);
   await page.goto("http://127.0.0.1:4173/workspace.html",{waitUntil:"networkidle"});
   await page.getByRole("heading",{name:"Command Center"}).waitFor();
+  await page.locator('[data-nav="patients"]').click();
+  await page.locator('.workflow-panel').getByText('SPECIALIST WORKFLOW').waitFor();
+  assert.ok(await page.locator('.workflow-stages span').count() >= 4, 'specialist lifecycle stages should render');
+  await page.locator('[data-nav="clinical"]').click();
+  assert.ok((await page.locator('.workflow-guard').innerText()).includes('authorized human'), 'clinical workflow safety note should render');
+  await page.locator('[data-nav="payments"]').click();
+  assert.ok((await page.locator('.workflow-guard').innerText()).includes('payment verification'), 'payment workflow safety note should render');
+  await page.locator('[data-nav="assistant"]').click();
+  await page.locator('[data-prompt]').first().click();
+  assert.ok((await page.locator('#assistantPrompt').inputValue()).length > 0, 'assistant prompt shortcut should populate input');
+
   await page.waitForTimeout(500);
   const scriptResponse=await workspaceScript;
   const diagnostics=await page.evaluate(()=>({

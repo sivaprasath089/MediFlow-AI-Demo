@@ -35,7 +35,7 @@ function showApp(){
  $('#medicationForm').hidden=!pharmacy.includes(role);
  $('#issueForm').hidden=!['Clinic_Admin','Pharmacy'].includes(role);
  $('#generateInsights').hidden=!assistant.includes(role);
- const allowed={overview:true,patients:['Clinic_Admin','Doctor','Nurse','Reception','Billing'].includes(role),appointments:['Clinic_Admin','Doctor','Nurse','Reception'].includes(role),handovers:clinical.includes(role),tasks:clinical.includes(role)||front.includes(role),workforce:['Clinic_Admin','HR','Doctor','Nurse'].includes(role),pharmacy:pharmacy.includes(role)||['Doctor','Nurse'].includes(role),assistant:assistant.includes(role)};
+ const allowed={overview:true,patients:['Clinic_Admin','Doctor','Nurse','Reception','Billing'].includes(role),appointments:['Clinic_Admin','Doctor','Nurse','Reception'].includes(role),handovers:clinical.includes(role),tasks:clinical.includes(role)||front.includes(role),workforce:['Clinic_Admin','HR','Doctor','Nurse'].includes(role),pharmacy:pharmacy.includes(role)||['Doctor','Nurse'].includes(role),finance:['Clinic_Admin','Billing'].includes(role),governance:['Clinic_Admin','HR'].includes(role),assistant:assistant.includes(role)};
  document.querySelectorAll('.navitem').forEach(item=>{item.hidden=!allowed[item.dataset.view]});
  $('#sessionLabel').textContent=user.display_name+' · '+user.role;$('#welcomeSub').textContent=user.display_name+' · '+user.role+' · Permissions enforced by server';
 }
@@ -52,7 +52,7 @@ function empty(msg){return '<div class="empty">'+esc(msg)+'</div>'}
 function setView(view){
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+view));
  document.querySelectorAll('.navitem').forEach(x=>x.classList.toggle('active',x.dataset.view===view));
- const loaders={overview:loadOverview,patients:loadPatients,appointments:loadAppointments,handovers:loadHandovers,tasks:loadTasks,workforce:loadWorkforce,pharmacy:loadPharmacy,assistant:loadRecommendations};
+ const loaders={overview:loadOverview,patients:loadPatients,appointments:loadAppointments,handovers:loadHandovers,tasks:loadTasks,workforce:loadWorkforce,pharmacy:loadPharmacy,finance:()=>renderReadiness('finance'),governance:()=>renderReadiness('governance'),assistant:loadRecommendations};
  loaders[view]?.().catch(e=>toast(e.message));
 }
 async function loadOverview(){
@@ -97,6 +97,7 @@ async function loadPharmacy(){
   if(['Clinic_Admin','Pharmacy'].includes(user.role)){const orders=await api('/api/v1/medication-orders');$('#medicationsList').insertAdjacentHTML('beforeend','<h3>Signed medication orders for dispensing</h3>'+orders.map(o=>record('Order '+o.id,'Patient: '+o.patient_id+' · Item: '+o.item_id+' · '+o.dose+' · Remaining: '+o.quantity_remaining,o.status)).join(''))}
  }
 }
+function renderReadiness(view){const el=$('#view-'+view);if(!el)return;el.querySelectorAll('.readiness-grid .panel').forEach(card=>card.setAttribute('data-readiness','unavailable'));el.setAttribute('data-live-data','false')}
 async function loadRecommendations(){
  const rows=await api('/api/v1/operations-assistant/recommendations');$('#recommendationsList').innerHTML=rows.map(r=>record(r.title,r.explanation+' · Proposed next step: '+r.proposed_action,r.status,r.status==='pending_review'?'<button class="button primary" data-rec="'+esc(r.id)+'" data-decision="accepted">Accept recommendation</button><button class="button secondary" data-rec="'+esc(r.id)+'" data-decision="deferred">Defer</button><button class="button secondary" data-rec="'+esc(r.id)+'" data-decision="rejected">Reject</button>':'')).join('')||empty('No operational recommendations. Generate a fresh review set when your role permits it.')}
 async function submitForm(form,path,convert){

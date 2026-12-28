@@ -166,3 +166,21 @@ This is a frontend prototype only. It does not implement production incident inv
 - No independent penetration test, clinical safety validation, accessibility certification or regulatory assessment has been completed.
 
 **Release assessment:** the current frontend repository's static checks, browser regression suite and Pages deployment pass. This is a verified frontend prototype, not a production-ready hospital information system.
+
+
+## 28 December 2026 — Final frontend finishing phase
+- Dashboard date and time-of-day greeting derive from the browser clock.
+- All 28 expanded workspace destinations have named lifecycle stages. Specialist views show a local-only lifecycle panel and shared safety boundary. Sensitive synthetic transitions require confirmation and rationale.
+- Operations Assistant includes suggested prompts and a synthetic workspace record-count snapshot; it remains deterministic and is not connected to an AI model.
+- Secure portal includes Finance and Governance readiness views gated by server-derived role visibility. They call no nonexistent endpoints and do not show fabricated live records.
+- Browser tests assert lifecycle rendering, clinical/payment safeguards, assistant prompts, finance/governance visibility and nurse restrictions.
+- Responsive lifecycle and readiness styling added.
+
+### Pre-commit source audit
+Reviewed replacement anchors, navigation/section pairing, dynamic text escaping, role visibility, API endpoint boundaries, synthetic-only storage, and safeguards for clinical signatures, trusted payment verification, refund execution, dual-control reconciliation, privacy and access changes. Backend URL remains unconfigured. No hardware or firmware dependency introduced.
+
+### Verification boundary
+Source review precedes the single commit. Post-commit Actions runs JavaScript syntax validation, local asset checks, public demo smoke tests, mocked-API portal role tests and expanded workspace regression. Mocked API tests do not establish live backend connectivity. Physical-device, accessibility, penetration, clinical-safety and production-deployment gates remain outstanding.
+
+### Release assessment
+Lifecycle stages are browser-local simulations, not persistent specialist workflows. Finance and Governance portal pages are readiness-only until backend APIs are implemented. MediFlow AI remains a frontend prototype and must not handle real patient data or real clinical/financial operations.
