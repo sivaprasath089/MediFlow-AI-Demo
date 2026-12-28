@@ -87,7 +87,7 @@ const assert = require("node:assert/strict");
   assert.ok(await page.locator("body").evaluate(el=>el.classList.contains("light")),"corrupt local data should recover without losing the theme");
   await page.locator('[data-nav="patients"]').click();
   assert.ok(await page.locator("tbody tr").count()>=3,"corrupt record collections should recover to safe demo defaults");
-  await page.locator("#themeBtn").click();assert.ok(await page.locator("body").evaluate(el=>el.classList.contains("light")));
+  await page.locator("#themeBtn").click();assert.equal(await page.locator("body").evaluate(el=>el.classList.contains("light")),false,"theme toggle should switch the recovered light theme to dark");
   await page.locator("#userBtn").click();await page.getByText("Viewing Doctor demo workspace.").waitFor();
   assert.ok(await page.locator('[data-nav="patients"]').count()>0);
   await page.setViewportSize({width:390,height:844});
