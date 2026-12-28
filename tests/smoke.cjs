@@ -70,7 +70,7 @@ const assert = require("node:assert/strict");
         : "";
       return { filename: captured.filename, csv };
     });
-    assert.ok(analyticsExport, "analytics export should create a downloadable file link");
+    assert.ok(analyticsExport, "analytics export should create a downloadable file link; diagnostics: "+JSON.stringify(await page.evaluate(() => ({buttonOnclick:typeof document.querySelector("#exportAnalytics")?.onclick, exportFunction:typeof window.exportAnalyticsSnapshot, analyticsActive:document.querySelector("#analytics")?.classList.contains("active"), toast:document.querySelector("#toasts")?.innerText, captured:window.__capturedAnalyticsDownload})))+"; runtime errors: "+errors.join(" | "));
     assert.equal(analyticsExport.filename, "mediflow-demo-analytics.csv", "analytics export should use the expected CSV filename");
     assert.match(analyticsExport.csv, /Metric,Value,Context/, "analytics export should contain CSV headers");
     assert.match(analyticsExport.csv, /Registered patients/, "analytics export should include demo metrics");
