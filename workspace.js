@@ -61,7 +61,7 @@ function load(){
   const v=JSON.parse(localStorage.getItem(KEY));
   if(!v||!v.records||typeof v.records!=='object'||Array.isArray(v.records))return fallback();
   const records={...structuredClone(seed),...v.records};
-  Object.keys(records).forEach(k=>{if(!Array.isArray(records[k]))records[k]=[]});
+  Object.keys(records).forEach(k=>{if(!Array.isArray(records[k]))records[k]=structuredClone(seed[k]||[])});
   return {records,events:Array.isArray(v.events)?v.events.filter(e=>e&&typeof e==='object'):[],theme:v.theme==='light'?'light':'dark',settings:{clinicName:String(v.settings?.clinicName||'Demo Care Clinic'),timezone:v.settings?.timezone==='UTC'?'UTC':'Asia/Kolkata',notifications:v.settings?.notifications==='Muted'?'Muted':'In-app notifications',defaultWorkspace:modules.some(m=>m.id===v.settings?.defaultWorkspace)?v.settings.defaultWorkspace:'command'}};
  }catch(e){return fallback()}
 }
