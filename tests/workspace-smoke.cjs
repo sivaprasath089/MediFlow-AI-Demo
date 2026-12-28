@@ -46,9 +46,9 @@ const assert = require("node:assert/strict");
   await page.locator("#f1").fill("Aarav Kumar Updated");
   await page.getByRole("button",{name:"Save record"}).click();
   await page.getByText("Aarav Kumar Updated").waitFor();
+  await page.locator("#tableSearch").fill("");
   assert.equal(await page.getByText("Synthetic QA Patient").count(),1,"editing a filtered row must not overwrite another patient");
   // Status filtering is a real filter, not a decorative select.
-  await page.locator("#tableSearch").fill("");
   await page.locator("#statusFilter").selectOption("Follow-up");
   assert.equal(await page.locator("tbody tr").count(),1,"status filter should return only matching records");
   await page.locator("#statusFilter").selectOption("");
