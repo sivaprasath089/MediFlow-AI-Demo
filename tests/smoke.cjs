@@ -72,7 +72,7 @@ const assert = require("node:assert/strict");
     });
     assert.ok(analyticsExport, "analytics export should create a downloadable file link");
     assert.equal(analyticsExport.filename, "mediflow-demo-analytics.csv", "analytics export should use the expected CSV filename");
-    assert.match(analyticsExport.csv, /Metric,Value,Context/, "analytics export should contain CSV headers");
+    assert.match(analyticsExport.csv, /"Metric","Value","Context"/, "analytics export should contain quoted CSV headers");
     assert.match(analyticsExport.csv, /Registered patients/, "analytics export should include demo metrics");
 
     // Role-based workspace access: verify role matrix, nav filtering and blocked deep navigation.
