@@ -95,6 +95,41 @@ const assert = require("node:assert/strict");
     await page.locator("#access.active").waitFor({ state: "visible" });
     assert.equal(await page.locator("#accessMatrixRows tr").count(), 8, "administrator can reopen permission matrix");
 
+    // Operations Assistant must answer from live demo records and respect the selected role.
+    await page.locator('[data-view="overview"]').click();
+    await page.locator("#question").fill("How many appointments are awaiting confirmation?");
+    await page.locator("#ask button[type='submit']").click();
+    await page.locator("#assistantResult").waitFor({ state: "visible" });
+    assert.match(await page.locator("#assistantResultText").innerText(), /appointments in the current fictional schedule/);
+    assert.match(await page.locator("#assistantEvidence").innerText(), /Appointments workspace/);
+    assert.equal(await page.locator("#taskGrid article").count(), 3, "asking for appointment information must not create a task automatically");
+
+    await page.locator("#demoRole").selectOption("finance");
+    await page.locator("#question").fill("Show me patient records");
+    await page.locator("#ask button[type='submit']").click();
+    assert.match(await page.locator("#assistantResultText").innerText(), /does not have access to patient records/);
+    await page.locator("#question").fill("Summarize outstanding invoices");
+    await page.locator("#ask button[type='submit']").click();
+    assert.match(await page.locator("#assistantResultTitle").innerText(), /Billing & payment status/);
+    assert.match(await page.locator("#assistantResultText").innerText(), /not verified payments/);
+
+    await page.locator("#demoRole").selectOption("reception");
+    await page.locator("#question").fill("Prepare a task for unconfirmed appointments");
+    await page.locator("#ask button[type='submit']").click();
+    assert.match(await page.locator("#assistantResultText").innerText(), /draft task was added/);
+    assert.equal(await page.locator("#taskGrid article").count(), 4, "explicit task request should create one human-review draft");
+
+    await page.locator("#demoRole").selectOption("store");
+    await page.locator("#question").fill("Check low stock inventory");
+    await page.locator("#ask button[type='submit']").click();
+    assert.match(await page.locator("#assistantResultTitle").innerText(), /Inventory & supply status/);
+    await page.locator("#demoRole").selectOption("biomedical");
+    await page.locator("#question").fill("Show equipment maintenance");
+    await page.locator("#ask button[type='submit']").click();
+    assert.match(await page.locator("#assistantResultTitle").innerText(), /Equipment & maintenance/);
+    await page.locator("#demoRole").selectOption("admin");
+    await page.locator('[data-view="overview"]').click();
+
     // Appointment status filters must work and restore the full list.
     await page.locator('[data-view="appointments"]').click();
     await page.locator('[data-filter="Unconfirmed"]').click();
