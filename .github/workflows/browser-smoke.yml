@@ -31,10 +31,32 @@ jobs:
           done
           cat /tmp/mediflow-http.log
           exit 1
+      - name: Verify local frontend assets
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          pages = [Path("index.html"), Path("portal.html"), Path("workspace.html")]
+          missing = []
+          for page in pages:
+              source = page.read_text(encoding="utf-8")
+              for attr in ("src", "href"):
+                  for value in re.findall(rf'{attr}=["\\']([^"\\']+)["\\']', source):
+                      if value.startswith(("http://", "https://", "#", "mailto:", "data:")):
+                          continue
+                      if attr == "href" and not value.endswith((".css", ".js")):
+                          continue
+                      target = (page.parent / value.split("?", 1)[0]).resolve()
+                      if not target.is_file():
+                          missing.append(f"{page}: {value}")
+          if missing:
+              raise SystemExit("Missing local frontend assets:\\n" + "\\n".join(missing))
+          print("All local HTML script and stylesheet references resolve.")
+          PY
       - name: Static JavaScript syntax checks
         run: |
-          node --check script.js
-          node --check auth.js
+          node --check analytics.js
+          node --check config.js
           node --check portal.js
           node --check workspace.js
       - name: Run browser regression tests
