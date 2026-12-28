@@ -639,8 +639,6 @@ const assert = require("node:assert/strict");
     assert.equal(await page.locator("#reviews").evaluate(el => el.classList.contains("active")), true,
       "Escape should dismiss the drawer without changing the active workspace");
 
-    await page.locator('[data-view="reviews"]').click();
-    await page.locator("#reviews.active").waitFor({ state: "visible" });
     const dimensions = await page.evaluate(() => ({
       viewport: window.innerWidth,
       document: document.documentElement.scrollWidth
