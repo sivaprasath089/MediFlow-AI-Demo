@@ -616,7 +616,7 @@ const assert = require("node:assert/strict");
     await page.locator("#menu").tap();
     await page.locator("body.nav-open #sidebar.open").waitFor({ state: "visible" });
     await page.locator("#sidebarBackdrop").tap({ position: { x: 360, y: 420 } });
-    await page.locator("body.nav-open").waitFor({ state: "detached" });
+    await page.locator("body:not(.nav-open)").waitFor({ state: "visible" });
     assert.equal(await page.locator("#overview").evaluate(el => el.classList.contains("active")), true,
       "outside tap should close the drawer and preserve the current workspace");
     assert.equal(await page.locator("#menu").getAttribute("aria-expanded"), "false");
@@ -627,12 +627,12 @@ const assert = require("node:assert/strict");
       await page.locator("body.nav-open #sidebar.open").waitFor({ state: "visible" });
       await page.locator(`[data-view="${view}"]`).tap();
       await page.locator(`#${view}.active`).waitFor({ state: "visible" });
-      await page.locator("body.nav-open").waitFor({ state: "detached" });
+      await page.locator("body:not(.nav-open)").waitFor({ state: "visible" });
     }
     // Escape is an accessible alternative to an outside tap.
     await page.locator("#menu").tap();
     await page.keyboard.press("Escape");
-    await page.locator("body.nav-open").waitFor({ state: "detached" });
+    await page.locator("body:not(.nav-open)").waitFor({ state: "visible" });
     assert.equal(await page.locator("#reviews").evaluate(el => el.classList.contains("active")), true,
       "Escape should dismiss the drawer without changing the active workspace");
 
