@@ -62,7 +62,9 @@ const assert = require("node:assert/strict");
   await page.locator("#statusFilter").selectOption("Follow-up");
   assert.equal(await page.locator("tbody tr").count(),1,"status filter should return only matching records");
   await page.locator("#statusFilter").selectOption("");
-  // Global module search should navigate, not accidentally open a create form.
+  // Global module search is available from the Command Center.
+  await page.locator('[data-nav="command"]').click();
+  // Search results should navigate, not accidentally open a create form.
   await page.locator("#globalSearch").fill("patients");
   await page.locator(".module-card[data-nav='patients']").click();
   assert.equal(await page.locator("#modalLayer").evaluate(el=>el.hidden),true,"search navigation must not open a create dialog");
