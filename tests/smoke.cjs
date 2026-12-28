@@ -53,11 +53,27 @@ const assert = require("node:assert/strict");
     assert.equal(await page.locator("#analyticsAppointments .analytics-bar-row").count(), 3, "appointment status chart should show all three workflow states");
     await page.locator("#analyticsBilling").getByText("Outstanding balance").waitFor({ state: "visible" });
     assert.ok(await page.locator("#analyticsSignals .analytics-signal").count() >= 7, "analytics should surface operational review queues");
-    const [analyticsDownload] = await Promise.all([
-      page.waitForEvent("download"),
-      page.locator("#exportAnalytics").click()
-    ]);
-    assert.equal(analyticsDownload.suggestedFilename(), "mediflow-demo-analytics.csv", "analytics export should download a CSV snapshot");
+    await page.evaluate(() => {
+      window.__capturedAnalyticsDownload = null;
+      window.__originalAnchorClick = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () {
+        window.__capturedAnalyticsDownload = { filename: this.download, href: this.href };
+      };
+    });
+    await page.locator("#exportAnalytics").click();
+    const analyticsExport = await page.evaluate(() => {
+      HTMLAnchorElement.prototype.click = window.__originalAnchorClick;
+      const captured = window.__capturedAnalyticsDownload;
+      if (!captured) return null;
+      const csv = captured.href.startsWith("data:")
+        ? decodeURIComponent(captured.href.slice(captured.href.indexOf(",") + 1))
+        : "";
+      return { filename: captured.filename, csv };
+    });
+    assert.ok(analyticsExport, "analytics export should create a downloadable file link");
+    assert.equal(analyticsExport.filename, "mediflow-demo-analytics.csv", "analytics export should use the expected CSV filename");
+    assert.match(analyticsExport.csv, /Metric,Value,Context/, "analytics export should contain CSV headers");
+    assert.match(analyticsExport.csv, /Registered patients/, "analytics export should include demo metrics");
 
     // Role-based workspace access: verify role matrix, nav filtering and blocked deep navigation.
     await page.locator('[data-view="access"]').click();
