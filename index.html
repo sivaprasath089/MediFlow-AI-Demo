@@ -828,7 +828,7 @@ function renderJourneyOptions(){
 /* Role-based navigation simulation. Server-side authorization is still required in production. */
 const demoRoleKey="mediflow_demo_active_role_v1";
 const roleDefinitions={
- admin:{label:"Clinic administrator",summary:"Administrative oversight across all demo workspaces.",views:["overview","patients","journey","appointments","tasks","billing","doctors","arrival","employees","inventory","equipment","procurement","analytics","access","ledger","reviews"]},
+ admin:{label:"Clinic administrator",summary:"Administrative oversight across all demo workspaces.",views:["overview","patients","journey","appointments","tasks","billing","doctors","arrival","employees","inventory","equipment","procurement","analytics","access","ledger","governance","reviews"]},
  doctor:{label:"Doctor",summary:"Patient context, care journey, appointments and clinical coordination.",views:["overview","patients","journey","appointments","tasks","doctors","governance"]},
  nurse:{label:"Nurse",summary:"Patient journey, appointments, arrival coordination and assigned tasks.",views:["overview","patients","journey","appointments","tasks","arrival","governance"]},
  reception:{label:"Reception",summary:"Patient registration, appointment scheduling and arrival coordination.",views:["overview","patients","appointments","tasks","arrival","governance"]},
@@ -842,7 +842,7 @@ function canAccessView(view){return !!roleDefinitions[activeDemoRole]?.views.inc
 function renderAccess(){
  const role=roleDefinitions[activeDemoRole];if(!role)return;
  $("#activeRoleTitle").textContent=role.label;$("#activeRoleSummary").textContent=role.summary;
- $("#activeRolePermissions").innerHTML=role.views.map(v=>'<span class="access-chip">'+esc(({overview:"Command Center",patients:"Patients",journey:"Patient journey",appointments:"Appointments",tasks:"Tasks",billing:"Billing",doctors:"Doctors",arrival:"Arrival & companions",employees:"Employees",inventory:"Inventory",equipment:"Equipment",procurement:"Procurement",analytics:"Analytics",access:"Access administration",ledger:"Event ledger",reviews:"Reviewer feedback"})[v]||v)+'</span>').join("");
+ $("#activeRolePermissions").innerHTML=role.views.map(v=>'<span class="access-chip">'+esc(({overview:"Command Center",patients:"Patients",journey:"Patient journey",appointments:"Appointments",tasks:"Tasks",billing:"Billing",doctors:"Doctors",arrival:"Arrival & companions",employees:"Employees",inventory:"Inventory",equipment:"Equipment",procurement:"Procurement",analytics:"Analytics",access:"Access administration",ledger:"Event ledger",governance:"Governance & safety",reviews:"Reviewer feedback"})[v]||v)+'</span>').join("");
  const columns=["overview","patients","journey","appointments","tasks","billing","arrival","inventory","procurement","equipment","analytics","access","governance"];
  $("#accessMatrixRows").innerHTML=Object.entries(roleDefinitions).map(([key,item])=>'<tr><td><b>'+esc(item.label)+'</b></td>'+columns.map(v=>'<td class="'+(item.views.includes(v)?"access-yes":"access-no")+'">'+(item.views.includes(v)?"✓":"—")+'</td>').join("")+'</tr>').join("");
 }
