@@ -476,7 +476,7 @@ const assert = require("node:assert/strict");
     await page.locator('#employeeRows [data-assign-staff-task="EMP-004"]').click();
     await page.locator('#employeeRows [data-open-assignments="EMP-004"]').getByText("1 active").waitFor({ state: "visible" });
     await page.locator('[data-view="tasks"]').click();
-    await page.locator("#taskGrid article").filter({ hasText: "Meena Raj" }).first().waitFor({ state: "visible" });
+    await page.locator("#taskGrid article").filter({ hasText: "Vivek" }).first().waitFor({ state: "visible" });
     const assignedTaskState = await page.evaluate(() => JSON.parse(localStorage.getItem("mediflow_demo_tasks_v2") || "[]"));
     assert.ok(assignedTaskState.some(task => task.assignedEmployeeId === "EMP-004" && task.assignmentHistory?.length), "task assignment must retain employee ID and assignment history");
     await page.reload({ waitUntil: "networkidle" });
