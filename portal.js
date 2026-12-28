@@ -33,6 +33,7 @@ function showApp(){
  $('#shiftForm').hidden=!['Clinic_Admin','HR'].includes(role);
  $('#pharmacyActions').hidden=!pharmacy.includes(role);
  $('#medicationForm').hidden=!pharmacy.includes(role);
+ $('#issueForm').hidden=!['Clinic_Admin','Pharmacy'].includes(role);
  $('#generateInsights').hidden=!assistant.includes(role);
  const allowed={overview:true,patients:['Clinic_Admin','Doctor','Nurse','Reception','Billing'].includes(role),appointments:['Clinic_Admin','Doctor','Nurse','Reception'].includes(role),handovers:clinical.includes(role),tasks:clinical.includes(role)||front.includes(role),workforce:['Clinic_Admin','HR','Doctor','Nurse'].includes(role),pharmacy:pharmacy.includes(role)||['Doctor','Nurse'].includes(role),assistant:assistant.includes(role)};
  document.querySelectorAll('.navitem').forEach(item=>{item.hidden=!allowed[item.dataset.view]});
@@ -93,7 +94,7 @@ async function loadPharmacy(){
   const sets=await Promise.all(rows.map(m=>api('/api/v1/pharmacy/items/'+encodeURIComponent(m.id)+'/batches')));
   const batches=sets.flat();$('#batchesList').innerHTML=batches.map(b=>record('Batch '+b.batch_number,'Item: '+b.item_id+' · Expires: '+date(b.expiry_date)+' · Available: '+b.quantity_available+' / '+b.quantity_received,b.status,['available'].includes(b.status)?'<button class="button secondary" data-restrict="'+esc(b.id)+'" data-restriction="quarantined">Quarantine</button><button class="button secondary" data-restrict="'+esc(b.id)+'" data-restriction="recalled">Recall</button>':'')).join('')||empty('No stock batches received.');
   const requests=await api('/api/v1/pharmacy/replenishments');$('#replenishmentsList').innerHTML=requests.map(r=>record('Replenishment · '+r.item_name,r.item_code+' · Qty '+r.requested_quantity+' · '+r.reason,r.status,(user.role==='Clinic_Admin'||user.role==='Store_Officer')&&r.status==='pending'&&r.requested_by!==user.staff_id?'<button class="button primary" data-replenishment="'+esc(r.id)+'" data-decision="approved">Approve</button><button class="button secondary" data-replenishment="'+esc(r.id)+'" data-decision="rejected">Reject</button>':'')).join('')||empty('No replenishment requests.');
-  const orders=await api('/api/v1/medication-orders');$('#medicationsList').insertAdjacentHTML('beforeend','<h3>Signed medication orders for dispensing</h3>'+orders.map(o=>record('Order '+o.id,'Patient: '+o.patient_id+' · Item: '+o.item_id+' · '+o.dose+' · Remaining: '+o.quantity_remaining,o.status)).join(''));
+  if(['Clinic_Admin','Pharmacy'].includes(user.role)){const orders=await api('/api/v1/medication-orders');$('#medicationsList').insertAdjacentHTML('beforeend','<h3>Signed medication orders for dispensing</h3>'+orders.map(o=>record('Order '+o.id,'Patient: '+o.patient_id+' · Item: '+o.item_id+' · '+o.dose+' · Remaining: '+o.quantity_remaining,o.status)).join(''))}
  }
 }
 async function loadRecommendations(){
