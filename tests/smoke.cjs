@@ -22,6 +22,7 @@ const assert = require("node:assert/strict");
       ["#patientRows tr", 5, "patient records"],
       ["#employeeRows tr", 6, "employee records"],
       ["#stockRows tr", 6, "inventory records"],
+      ["#equipmentRows tr", 5, "equipment records"],
       ["#arrivalRows tr", 2, "arrival records"],
       ["#invoiceRows tr", 2, "invoice records"],
       ["#tariffRows tr", 4, "tariff records"],
@@ -38,7 +39,7 @@ const assert = require("node:assert/strict");
     const collectionsText = await page.locator("#dashboardCollections").innerText();
     assert.match(collectionsText, /₹[0-9,]+/, "Command Center collections metric should render a demo currency total");
 
-    for (const view of ["overview","patients","journey","appointments","tasks","billing","arrival","employees","inventory","ledger","reviews"]) {
+    for (const view of ["overview","patients","journey","appointments","tasks","billing","arrival","employees","inventory","equipment","ledger","reviews"]) {
       await page.locator(`[data-view="${view}"]`).click();
       await assert.doesNotReject(() => page.locator(`#${view}.active`).waitFor({ state: "visible", timeout: 3000 }));
     }
@@ -317,7 +318,7 @@ const assert = require("node:assert/strict");
     await page.evaluate(() => {
       ["mediflow_demo_patients_v1","mediflow_demo_invoices_v1","mediflow_demo_event_ledger_v1",
        "mediflow_demo_arrivals_v1","mediflow_demo_journey_v1","mediflow_demo_staff_v1",
-       "mediflow_demo_stock_v1","mediflow_demo_refills_v1"].forEach(key => localStorage.setItem(key, "[]"));
+       "mediflow_demo_stock_v1","mediflow_demo_equipment_v1","mediflow_demo_maintenance_orders_v1","mediflow_demo_refills_v1"].forEach(key => localStorage.setItem(key, "[]"));
     });
     await page.reload({ waitUntil: "networkidle" });
     page.once("dialog", dialog => dialog.accept());
@@ -341,6 +342,21 @@ const assert = require("node:assert/strict");
     await page.locator("#menu").tap();
     await page.locator('[data-view="inventory"]').tap();
     await page.locator("#inventory.active").waitFor({ state: "visible" });
+    await page.locator("#homeShortcut").click();
+    await page.locator("#menu").tap();
+    await page.locator('[data-view="equipment"]').tap();
+    await page.locator("#equipment.active").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#equipmentRows tr").count(), 5, "equipment register should show five demo assets");
+    const initialOrders = await page.locator("#maintenanceRows tr").count();
+    const qaAnswers = ["EQ-DEMO-001", "QA preventive inspection", "High", "QA Biomedical"];
+    const qaHandler = async dialog => { await dialog.accept(qaAnswers.shift() ?? ""); if (!qaAnswers.length) page.off("dialog", qaHandler); };
+    page.on("dialog", qaHandler);
+    await page.locator("#newMaintenanceOrder").click();
+    assert.equal(qaAnswers.length, 0, "maintenance request prompts should complete");
+    assert.equal(await page.locator("#maintenanceRows tr").count(), initialOrders + 1, "new work order should render");
+    await page.reload({ waitUntil: "networkidle" });
+    await page.locator('[data-view="equipment"]').click();
+    await page.locator("#maintenanceRows").getByText("QA preventive inspection").waitFor({ state: "visible" });
     await page.locator("#homeShortcut").tap();
     await page.locator("#overview.active").waitFor({ state: "visible" });
 
