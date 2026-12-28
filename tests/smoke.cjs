@@ -90,6 +90,29 @@ const assert = require("node:assert/strict");
     await page.locator("#demoRole").selectOption("finance");
     assert.equal(await page.locator('[data-view="billing"]').isVisible(), true, "finance role should see billing");
     assert.equal(await page.locator('[data-view="patients"]').isVisible(), false, "finance role must not see patient workspace");
+    // Phase 7: the Command Center dashboard changes with the selected role and keeps domain metrics separated.
+    const roleDashboardChecks = [
+      ["admin", "Clinic administrator", ["Outstanding invoices"], [""]],
+      ["doctor", "Doctor", ["Completed visits"], ["Outstanding invoices", "₹"]],
+      ["nurse", "Nurse", ["Active arrivals"], ["Outstanding invoices", "₹"]],
+      ["reception", "Reception", ["Awaiting confirmation"], ["Outstanding invoices", "₹"]],
+      ["finance", "Finance officer", ["Outstanding balance"], ["Registered profiles", "Active arrivals"]],
+      ["pharmacist", "Pharmacist", ["Low-stock items"], ["Outstanding balance", "Registered profiles"]],
+      ["store", "Store officer", ["Pending refill requests"], ["Outstanding balance", "Registered profiles"]],
+      ["biomedical", "Biomedical technician", ["Service overdue"], ["Outstanding balance", "Registered profiles"]]
+    ];
+    for (const [role, label, expected, forbidden] of roleDashboardChecks) {
+      await page.locator("#demoRole").selectOption(role);
+      await page.locator("#roleCommandTitle").getByText(label, { exact: false }).waitFor({ state: "visible" });
+      const dashboardText = await page.locator("#roleCommandCenter").innerText();
+      assert.equal(await page.locator("#roleCommandMetrics .role-metric").count(), 4, role+" dashboard should show four role-specific metrics");
+      for (const text of expected) assert.ok(dashboardText.includes(text), role+" dashboard should include "+text);
+      for (const text of forbidden.filter(Boolean)) assert.ok(!dashboardText.includes(text), role+" dashboard must not expose "+text);
+      assert.match(dashboardText, /Human review stays in control/);
+    }
+    await page.locator("#demoRole").selectOption("store");
+    const stockAlert = page.locator("#roleCommandAlerts [data-role-goto='inventory']").first();
+    if (await stockAlert.count()) { await stockAlert.click(); await page.locator("#inventory.active").waitFor({ state: "visible" }); }
     await page.locator("#demoRole").selectOption("admin");
     await page.locator('[data-view="access"]').click();
     await page.locator("#access.active").waitFor({ state: "visible" });

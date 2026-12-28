@@ -49,3 +49,12 @@ MediFlow AI aims to connect the complete hospital journey through a Healthcare C
 
 - [Browser smoke tests](.github/workflows/browser-smoke.yml) run in Chromium on every push and pull request. They cover seeded module data, all 16 Clinic Administrator menu destinations on a 390px mobile viewport, one-touch outside-area drawer dismissal without losing the current workspace, Escape dismissal, patient and appointment persistence, task ownership/approval, linked-record deletion protection, HTML escaping, CSV formula safety, analytics consent/event queuing, reviewer feedback submission/export and stale local-data recovery.
 - [Latest live QA report](docs/live-qa-report.md) records observed issues, confirmed fixes and remaining production limitations.
+
+
+## Phase 7 — role-specific Command Center
+
+The Command Center now renders a different operational snapshot for each of the eight demo roles: clinic administrator, doctor, nurse, reception, finance officer, pharmacist, store officer and biomedical technician. Metrics and review signals are calculated from synthetic records stored in the current browser. Role-specific cards do not display other domains' headline values; finance is kept separate from patient/clinical workspace summaries.
+
+Review signals link only to workspaces allowed by the selected demo role. Every recommendation is a human-review prompt; the dashboard never performs a clinical, finance, stock or staff action. The snapshot is refreshed locally and does not connect to a live Creator backend.
+
+The browser smoke suite checks all eight role dashboards, expected role metrics, forbidden cross-domain values, human-review messaging and role-permitted alert navigation.
