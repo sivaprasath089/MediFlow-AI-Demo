@@ -18,6 +18,8 @@ A mobile-responsive, fictional-data prototype for the MediFlow AI hospital opera
 - **Billing & payment integrity:** create itemised invoices from a fixed demo tariff catalogue, record partial payments, reject duplicate references and calculate balances. These are simulated local entries, not real payment processing.
 - **Event ledger:** review and export local demo events.
 - **Reviewer feedback:** rate modules, submit bug reports and usability/accessibility feedback, describe reproduction steps and severity, review local submissions and export them as CSV. Feedback stays in the current browser only.
+- **Seven-workstream reviewer walkthrough:** a guided route through the Command Center, patient journey, workforce, inventory, procurement/equipment, Operations Assistant and reviewer feedback.
+- **Accountable patient handovers:** new transfers link the sending and receiving staff to employee-directory IDs; only the named receiving employee can acknowledge a newly recorded handover. The original transfer remains in the timeline and the acknowledgement is appended as a separate event.
 - **Live QA report:** see [docs/live-qa-report.md](docs/live-qa-report.md) for the latest review results and limitations.
 
 ## Important limitations

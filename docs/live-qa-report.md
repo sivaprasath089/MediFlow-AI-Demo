@@ -104,3 +104,12 @@ The analytics test intercepts the PostHog script to verify consent gating and ev
 The public GitHub Pages prototype stores demo records in browser localStorage. It has no production authentication, multi-user synchronisation, tenant isolation, live payment gateway, hospital system integration or tamper-evident audit service. AI and financial workflows shown in the public demo are illustrative, not clinical or financial services. Use fictional data only.
 
 The live review confirms that the visible prototype screens and their seeded demo content work in the tested desktop session. It does **not** certify the application as production-ready or clinically safe.
+
+
+## 28 December consolidated workstream update
+
+The public demo now includes a seven-workstream reviewer walkthrough that opens the relevant workspace directly. Newly recorded patient handovers are linked to the staff directory by employee ID for both the sending and receiving staff member. Acknowledgement requires the assigned receiving employee ID; a different or unknown ID is rejected. The original transfer remains immutable and the acknowledgement is appended as a separate event with its own timestamp and actor identity.
+
+The existing demo also contains mobile navigation/history handling, patient journey and clinical-event recording, workforce assignment and attendance, batch-aware stock movements and FEFO restrictions, emergency refill and procurement approvals, equipment maintenance, the role-aware Operations Assistant, and local reviewer feedback/export. Regression coverage was extended for the named handover identities and the seven-step walkthrough.
+
+**Validation status:** the consolidated commit triggers the repository's static validation, Chromium browser regression and GitHub Pages deployment workflows. Their results must be read from the Actions runs for the new commit; this report does not pre-claim a pass. Browser viewport emulation is not a physical Android-device test. All data remains fictional and browser-local.

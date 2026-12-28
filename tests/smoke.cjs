@@ -308,7 +308,7 @@ const assert = require("node:assert/strict");
     await page.locator("#journeyTimeline").getByText("Amendment: Temperature").waitFor({ state: "visible" });
 
     // Department transfers remain pending until a receiving staff member explicitly acknowledges them.
-    const transferAnswers = ["Reception", "Ward 2", "Clinical review", "QA Sending Nurse", "QA Receiving Nurse"];
+    const transferAnswers = ["Reception", "Ward 2", "Clinical review", "EMP-004", "EMP-002"];
     const transferDialogHandler = async dialog => {
       await dialog.accept(transferAnswers.shift() ?? "");
       if (transferAnswers.length === 0) page.off("dialog", transferDialogHandler);
@@ -318,7 +318,7 @@ const assert = require("node:assert/strict");
     assert.equal(transferAnswers.length, 0, "all transfer prompts should be completed");
     await page.locator("#journeyTimeline").getByText("Department transfer requested").waitFor({ state: "visible" });
     await page.locator("#journeyTimeline").getByText("Pending acknowledgement").waitFor({ state: "visible" });
-    const acknowledgementAnswers = ["1", "QA Receiving Nurse", "Accepted", "Received and responsibility assumed"];
+    const acknowledgementAnswers = ["1", "EMP-002", "Accepted", "Received and responsibility assumed"];
     const acknowledgementDialogHandler = async dialog => {
       await dialog.accept(acknowledgementAnswers.shift() ?? "");
       if (acknowledgementAnswers.length === 0) page.off("dialog", acknowledgementDialogHandler);
@@ -332,7 +332,8 @@ const assert = require("node:assert/strict");
     await page.locator("#journeyTimeline").getByText("Received and responsibility assumed").waitFor({ state: "visible" });
     const handoverHistory = await page.evaluate(() => JSON.parse(localStorage.getItem("mediflow_demo_journey_v1") || "{}"));
     assert.ok(handoverHistory["DEMO-P001"].some(event => event.title === "Department transfer requested" && event.state === "Pending acknowledgement"), "original transfer event must remain immutable");
-    assert.ok(handoverHistory["DEMO-P001"].some(event => event.type === "Handover acknowledgement" && event.state === "Accepted"), "handover acknowledgement must be appended separately");
+    assert.ok(handoverHistory["DEMO-P001"].some(event => event.type === "Handover acknowledgement" && event.state === "Accepted" && event.receivingEmployeeId === "EMP-002"), "acknowledgement must be appended with the assigned receiving employee ID");
+    assert.ok(handoverHistory["DEMO-P001"].some(event => event.type === "Handover" && event.senderEmployeeId === "EMP-004" && event.receivingEmployeeId === "EMP-002"), "handover must retain both directory-linked staff identities");
 
     // Discharge follow-ups must create a patient-linked task and append completion to the journey.
     const followupAnswers = ["2027-01-15", "10:30 AM", "QA Follow-up Nurse", "Phone", "Post-discharge review call"];
@@ -613,6 +614,18 @@ const assert = require("node:assert/strict");
     assert.ok(dimensions.document <= dimensions.viewport + 1,
       `Mobile page overflows horizontally: ${JSON.stringify(dimensions)}`);
 
+    // The seven-workstream reviewer walkthrough must be keyboard-accessible and route to real workspaces.
+    await page.locator("#homeShortcut").click();
+    await page.locator("#menu").tap();
+    await page.locator("#sidebar.open").waitFor({ state: "visible" });
+    await page.locator("#tour").click();
+    await page.locator("#demoTourDialog[open]").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#demoTourDialog [data-tour-view]").count(), 7, "guided walkthrough must expose all seven workstreams");
+    await page.locator('#demoTourDialog [data-tour-view="journey"]').click();
+    await page.locator("#journey.active").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#demoTourDialog").evaluate(el => el.open), false, "selecting a walkthrough step should close the dialog");
+    await page.locator("#homeShortcut").click();
+
     // Analytics must initialise and queue allowlisted events only after explicit consent.
     await page.evaluate(() => localStorage.removeItem("mediflow_demo_analytics_consent_v1"));
     await page.route("**/static/array.js", route => route.fulfill({ status: 200, contentType: "application/javascript", body: "window.__posthogScriptLoaded = true;" }));
@@ -631,7 +644,7 @@ const assert = require("node:assert/strict");
       result: "passed",
       desktop_viewport: "1440x1000",
       mobile_viewport: "390x844",
-      verified: expected.map(x => x[2]).concat(["navigation","review submit","CSV export","empty-storage recovery","mobile horizontal overflow","hospital analytics and CSV export","role-based access matrix","role switching and restricted navigation"]),
+      verified: expected.map(x => x[2]).concat(["navigation","review submit","CSV export","empty-storage recovery","mobile horizontal overflow","hospital analytics and CSV export","role-based access matrix","role switching and restricted navigation","employee-linked handover acknowledgement","seven-workstream reviewer walkthrough"]),
       runtime_errors: errors
     }, null, 2));
   } finally {

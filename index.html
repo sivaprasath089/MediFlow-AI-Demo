@@ -30,6 +30,7 @@
 @media(max-width:850px){.journey-layout{grid-template-columns:minmax(0,1fr)}.journey-side{order:-1}.journey-toolbar{align-items:flex-start;flex-direction:column}.journey-toolbar .search{width:min(100%,420px)}}
 @media(max-width:700px){.journey-toolbar{gap:10px}.journey-toolbar>div:first-child{width:100%}.journey-toolbar .search{width:100%}.timeline-meta{flex-direction:column;gap:5px}.timeline-meta time{text-align:left}.journey-fact{font-size:10px}}
 
+.tour-dialog{width:min(620px,calc(100vw - 28px));max-height:min(88dvh,760px);overflow:auto;border:1px solid rgba(166,242,232,.24);border-radius:20px;padding:22px;background:linear-gradient(145deg,#172c35,#0d1820);color:var(--text);box-shadow:0 28px 90px #000a}.tour-dialog::backdrop{background:rgba(2,8,12,.76);backdrop-filter:blur(7px)}.tour-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.tour-head h2{font:700 19px Manrope;margin:0}.tour-steps{list-style:none;padding:0;margin:17px 0;display:grid;gap:7px}.tour-steps li{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#ffffff06}.tour-steps li>span{font:700 11px Manrope;color:var(--cyan)}.tour-steps li>div{flex:1;min-width:0}.tour-steps b,.tour-steps small{display:block}.tour-steps b{font-size:11px}.tour-steps small{font-size:9px;color:var(--muted);margin-top:3px;line-height:1.4}.tour-steps button{border:1px solid var(--line-hi);border-radius:8px;background:#1d3941;color:#c9f7ee;padding:6px 11px;font-size:10px;min-height:34px}.tour-note{font-size:9px;color:var(--muted);line-height:1.5;border-top:1px solid var(--line);padding-top:12px}@media(max-width:520px){.tour-dialog{padding:16px}.tour-head h2{font-size:16px}.tour-steps li{align-items:flex-start}.tour-steps small{max-width:220px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 /* ── MEDIFLOW LIQUID GLASS SYSTEM ───────────────────────────────────── */
@@ -313,6 +314,19 @@ body:has(.sidebar.open){overflow:hidden;}
   <div id="patientModalBody"></div>
  </div>
 </div>
+<dialog class="tour-dialog" id="demoTourDialog" aria-labelledby="demoTourTitle">
+ <div class="tour-head"><div><p class="eyebrow">MEDIFLOW AI · REVIEWER WALKTHROUGH</p><h2 id="demoTourTitle">Explore the seven connected workstreams</h2><p class="sub">A guided route through the fictional demo. Choose a workspace to open it.</p></div><button class="modal-close" type="button" id="closeDemoTour" aria-label="Close walkthrough">✕</button></div>
+ <ol class="tour-steps">
+  <li><span>01</span><div><b>Command Center</b><small>Review the operational snapshot and priority queue.</small></div><button type="button" data-tour-view="overview">Open</button></li>
+  <li><span>02</span><div><b>Patient journey</b><small>Follow arrivals, care events, handovers and follow-ups.</small></div><button type="button" data-tour-view="journey">Open</button></li>
+  <li><span>03</span><div><b>Workforce</b><small>Review employee ownership, workload and attendance.</small></div><button type="button" data-tour-view="employees">Open</button></li>
+  <li><span>04</span><div><b>Inventory & supplies</b><small>Inspect batch controls, stock movements and refill decisions.</small></div><button type="button" data-tour-view="inventory">Open</button></li>
+  <li><span>05</span><div><b>Procurement & equipment</b><small>Review supplier approvals, purchase orders and maintenance.</small></div><button type="button" data-tour-view="procurement">Open</button></li>
+  <li><span>06</span><div><b>Operations Assistant</b><small>Ask for evidence-based local summaries and draft tasks for approval.</small></div><button type="button" data-tour-view="overview">Open</button></li>
+  <li><span>07</span><div><b>Reviewer feedback</b><small>Submit structured feedback and export review notes.</small></div><button type="button" data-tour-view="reviews">Open</button></li>
+ </ol>
+ <p class="tour-note">Demo data is fictional and stored in this browser. The walkthrough does not connect to a live hospital system.</p>
+</dialog>
 <div id="toasts" aria-live="polite"></div>
 <script>
 const patients=[{id:"DEMO-P001",name:"Kavya Nair",phone:"9000000001",last:"24 Dec 2026",next:"Today · 3:30 PM"},{id:"DEMO-P002",name:"Rohan Iyer",phone:"9000000002",last:"22 Dec 2026",next:"Today · 4:00 PM"},{id:"DEMO-P003",name:"Nila Das",phone:"9000000003",last:"19 Dec 2026",next:"Not scheduled"},{id:"DEMO-P004",name:"Aditya Sen",phone:"9000000004",last:"18 Dec 2026",next:"Tomorrow · 10:00 AM"},{id:"DEMO-P005",name:"Tara Menon",phone:"9000000005",last:"12 Dec 2026",next:"Not scheduled"}];
@@ -379,31 +393,45 @@ function scheduleDischargeFollowup(){
  saveTasks();renderTasks();renderJourney();addLedgerEvent("Discharge follow-up scheduled",p.name+" ("+p.id+") · "+due+" · "+owner.trim(),"Upcoming");toast("Discharge follow-up added to the task queue and patient timeline");
 }
 function recordPatientTransfer(){
+ if(!canAccessView("journey")||!["admin","doctor","nurse"].includes(activeDemoRole)){toast("Your demo role cannot record patient handovers");return}
  const id=$("#journeyPatient").value,p=patients.find(x=>x.id===id);if(!p){toast("Select a patient first");return}
  const from=prompt("Current department / location:");if(!from||!from.trim())return;
  const to=prompt("Receiving department / location:");if(!to||!to.trim())return;
  if(from.trim().toLowerCase()===to.trim().toLowerCase()){toast("Choose a different receiving location");return}
  const reason=prompt("Reason for transfer (brief administrative / care-coordination note):");if(!reason||!reason.trim())return;
- const sending=prompt("Transferring staff name and role:");if(!sending||!sending.trim())return;
- const receiving=prompt("Receiving staff name and role:");if(!receiving||!receiving.trim())return;
+ const senderId=prompt("Sending staff employee ID (Employees & shifts):","EMP-004");if(!senderId)return;
+ const sender=staffDirectory.find(x=>x.id.toUpperCase()===senderId.trim().toUpperCase());if(!sender){toast("Sending employee ID was not found in the staff directory");return}
+ const receiverId=prompt("Receiving staff employee ID (Employees & shifts):","EMP-002");if(!receiverId)return;
+ const receiver=staffDirectory.find(x=>x.id.toUpperCase()===receiverId.trim().toUpperCase());if(!receiver){toast("Receiving employee ID was not found in the staff directory");return}
+ if(sender.id===receiver.id){toast("Sending and receiving staff must be different employees");return}
  const idRef="HO-"+Date.now()+"-"+Math.floor(Math.random()*999),date=new Date().toLocaleString();
- const ev={id:idRef,type:"Handover",date,title:"Department transfer requested",detail:"Transfer: "+from.trim()+" → "+to.trim()+" · Reason: "+reason.trim()+" · Sent by: "+sending.trim()+" · Awaiting acknowledgement from: "+receiving.trim(),state:"Pending acknowledgement",receivingStaff:receiving.trim()};
+ const ev={id:idRef,type:"Handover",date,title:"Department transfer requested",detail:"Transfer: "+from.trim()+" → "+to.trim()+" · Reason: "+reason.trim()+" · Sent by: "+sender.name+" ("+sender.id+") · Awaiting acknowledgement from: "+receiver.name+" ("+receiver.id+")",state:"Pending acknowledgement",senderEmployeeId:sender.id,senderStaff:sender.name,receivingEmployeeId:receiver.id,receivingStaff:receiver.name};
  journeyEvents[id]=journeyEvents[id]||[];journeyEvents[id].push(ev);storeDemo("mediflow_demo_journey_v1",journeyEvents);
- renderJourney();addLedgerEvent("Patient transfer requested",p.name+" ("+p.id+") · "+from.trim()+" → "+to.trim()+" · "+sending.trim(),"Pending acknowledgement");toast("Transfer recorded; receiving team acknowledgement is pending");
+ renderJourney();addLedgerEvent("Patient transfer requested",p.name+" ("+p.id+") · "+from.trim()+" → "+to.trim()+" · "+sender.name+" ("+sender.id+")","Pending acknowledgement");toast("Transfer recorded; named receiving employee acknowledgement is pending");
 }
 function acknowledgePatientHandover(){
+ if(!canAccessView("journey")||!["admin","doctor","nurse"].includes(activeDemoRole)){toast("Your demo role cannot acknowledge patient handovers");return}
  const id=$("#journeyPatient").value,p=patients.find(x=>x.id===id);if(!p){toast("Select a patient first");return}
  const events=journeyEvents[id]||[],pending=events.filter(e=>e.type==="Handover"&&e.id&&e.state==="Pending acknowledgement"&&!events.some(a=>a.type==="Handover acknowledgement"&&a.handoverRef===e.id));
  if(!pending.length){toast("No handovers are awaiting acknowledgement");return}
  const list=pending.map((e,i)=>(i+1)+". "+e.detail).join("\n"),choice=Number(prompt("Select handover to acknowledge:\n"+list,"1"));
  const selected=pending[choice-1];if(!selected){toast("Choose a listed handover");return}
- const staff=prompt("Receiving staff name and role:",selected.receivingStaff||"");if(!staff||!staff.trim())return;
+ let staff,employeeId=null;
+ if(selected.receivingEmployeeId){
+  const suppliedId=prompt("Receiving staff employee ID (must match the assigned receiver):",selected.receivingEmployeeId);if(!suppliedId)return;
+  const employee=staffDirectory.find(x=>x.id.toUpperCase()===suppliedId.trim().toUpperCase());
+  if(!employee||employee.id!==selected.receivingEmployeeId){toast("Only the named receiving employee can acknowledge this handover");return}
+  staff=employee.name;employeeId=employee.id;
+ }else{
+  staff=prompt("Receiving staff name and role:",selected.receivingStaff||"");if(!staff||!staff.trim())return;
+  staff=staff.trim();
+ }
  const outcome=prompt("Acknowledgement: Accepted or Needs clarification","Accepted");if(!outcome)return;
  const status=outcome.trim().toLowerCase()==="accepted"?"Accepted":outcome.trim().toLowerCase()==="needs clarification"?"Needs clarification":null;
  if(!status){toast("Choose Accepted or Needs clarification");return}
  const notes=prompt("Acknowledgement note (optional):","");if(notes===null)return;
- const date=new Date().toLocaleString(),ack={id:"ACK-"+Date.now(),type:"Handover acknowledgement",date,title:"Handover "+status.toLowerCase(),handoverRef:selected.id,detail:"Receiving staff: "+staff.trim()+" · "+(notes.trim()||"No additional note"),state:status};
- events.push(ack);storeDemo("mediflow_demo_journey_v1",journeyEvents);renderJourney();addLedgerEvent("Patient handover acknowledged",p.name+" ("+p.id+") · "+status+" · "+staff.trim(),status);toast("Handover acknowledgement recorded");
+ const date=new Date().toLocaleString(),ack={id:"ACK-"+Date.now(),type:"Handover acknowledgement",date,title:"Handover "+status.toLowerCase(),handoverRef:selected.id,receivingEmployeeId:employeeId,receivingStaff:staff,detail:"Receiving staff: "+staff+(employeeId?" ("+employeeId+")":"")+" · "+(notes.trim()||"No additional note"),state:status};
+ events.push(ack);storeDemo("mediflow_demo_journey_v1",journeyEvents);renderJourney();addLedgerEvent("Patient handover acknowledged",p.name+" ("+p.id+") · "+status+" · "+staff+(employeeId?" ("+employeeId+")":""),status);toast("Handover acknowledgement recorded");
 }
 function renderAppointments(){let a=appointments.filter(x=>filter==="All"||x.status===filter);$("#appointmentRows").innerHTML=a.map(x=>'<tr><td><div class="person"><i>'+esc(initials(x.name))+'</i>'+esc(x.name)+'</div><small style="color:#748994">'+esc(x.id)+'</small></td><td>'+esc(x.doctor)+'</td><td>'+esc(x.time)+'</td><td>'+esc(x.type)+'</td><td>'+chip(x.status)+'</td><td>'+(x.status==="Unconfirmed"?'<button class="review" data-confirm="'+esc(x.id)+'">Confirm</button>':'—')+'</td></tr>').join("")||'<tr><td colspan="6">No appointments in this filter.</td></tr>';renderCommandCenter()}
 function renderCommandCenter(){
@@ -508,7 +536,11 @@ function newAppointment(){let name=prompt("Patient name (fictional demo name):")
 $("#newAppointment").onclick=newAppointment;$("#newAppointment2").onclick=newAppointment;
 $("#addPatient").onclick=()=>patientForm();$("#patientModalClose").onclick=closePatient;$("#patientModal").onclick=e=>{if(e.target.id==="patientModal")closePatient()};$("#patientRows").onclick=e=>{const v=e.target.closest("[data-pview]"),ed=e.target.closest("[data-pedit]"),d=e.target.closest("[data-pdel]");if(v)patientView(v.dataset.pview);if(ed)patientForm(ed.dataset.pedit);if(d){const p=patients.find(x=>x.id===d.dataset.pdel);if(p&&(appointments.some(a=>a.id===p.id)||arrivals.some(a=>a.id===p.id)||demoInvoices.some(inv=>inv.patientId===p.id)||(journeyEvents[p.id]||[]).length)){toast("Patient deletion blocked: linked appointments, arrivals, invoices or journey events must be resolved first.");log("Patient deletion blocked",p.name+" · linked operational records");return}if(p&&confirm("Delete "+p.name+" from this demo directory?")){patients.splice(patients.indexOf(p),1);savePatients();renderPatients($("#patientSearch").value);log("Patient deleted",p.name+" · "+p.id);toast("Patient deleted")}}};
 $("#addTask").onclick=()=>{let title=prompt("New operational task:");if(title&&title.trim()){let owner=prompt("Assign to (demo staff name):","Asha Raman");if(owner===null)return;let due=prompt("Due date / time:","Today");if(due===null)return;tasks.push({id:Date.now(),type:"MANUAL TASK",title:title.trim().slice(0,120),desc:"Created by clinic staff in the local prototype.",owner:owner.trim().slice(0,80)||"Unassigned",due:due.trim().slice(0,60)||"No due date",status:"In progress"});saveTasks();renderTasks();log("Task created",title.trim());toast((/follow.?up/i.test(title)?"New follow-up queued":"New task queued")+" · notification added")}};
-$("#audit").onclick=()=>toast("Activity feed is a simulated audit trail.");$("#tour").onclick=()=>toast("Explore Command Center, Patients, Appointments and Tasks.");$("#menu").onclick=()=>$("#sidebar").classList.toggle("open");
+$("#audit").onclick=()=>toast("Activity feed is a simulated audit trail.");
+$("#tour").onclick=()=>{const dialog=$("#demoTourDialog");if(dialog&&!dialog.open)dialog.showModal()};
+$("#closeDemoTour").onclick=()=>$("#demoTourDialog").close();
+$("#demoTourDialog").addEventListener("click",e=>{const action=e.target.closest("[data-tour-view]");if(!action)return;const target=action.dataset.tourView;$("#demoTourDialog").close();go(target)});
+$("#menu").onclick=()=>$("#sidebar").classList.toggle("open");
 
 
 /* Financial integrity demo: fixed tariff snapshots, partial payments and duplicate-reference checks */
