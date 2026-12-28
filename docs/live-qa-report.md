@@ -125,3 +125,44 @@ The latest review identified a stale employee-row assertion in the Playwright su
 The public fictional-data website now includes a Governance & Safety workspace covering incident intake, privacy-request intake, policy acknowledgements and a human-review queue for AI recommendations. Entries persist in browser-local demo storage, are rendered with escaped text, and can be exported to CSV. Administrator demo decisions require a rationale and are added to the local event ledger. All demo roles can submit records; only the administrator demo role receives review controls.
 
 This is a frontend prototype only. It does not implement production incident investigation, legal privacy request handling, protected audit storage, identity verification, immutable events or actual policy distribution. Erasure requests are never executed. No AI recommendation triggers an operational action. The role selector is not production authorization. Automated browser regression was expanded to exercise governance intake, review, export surface, role navigation and local persistence; results must be confirmed from the GitHub Actions run for the resulting commit.
+
+
+## 28 December 2026 — Full frontend code check and stabilization
+
+**Reviewed revision:** `1ae475cd8731d1afc3933e436c257b734a37df30`
+
+### Defects found and corrected
+
+1. **Workspace startup stopped completely:** an unescaped apostrophe in a single-quoted JavaScript string caused a parse error in `workspace.js`. This prevented all workspace navigation and rendering. The text was corrected and a real JavaScript syntax check was added.
+2. **Incorrect CI file paths:** the browser workflow attempted to syntax-check `script.js` and `auth.js`, which do not exist in this repository. It now checks the actual `analytics.js`, `config.js`, `portal.js` and `workspace.js` files and verifies local script/stylesheet references.
+3. **Create form was accidentally treated as an Edit button:** the form used `data-edit`, the same selector used by the delegated table-edit click handler. Clicking Save therefore reopened the first row in edit mode and discarded the entered values. Form state now uses `data-edit-index`, and the delegated handler targets only table edit buttons.
+4. **Filtered-row actions used the wrong record index:** edit/status buttons now retain the original source-row index rather than the filtered display index.
+5. **Status filter was decorative:** status options are generated from the active module's records and filter the visible rows.
+6. **Global search could open a create form:** module search results now use navigation actions, not quick-create actions. Clearing or navigating from search also clears stale query text.
+7. **Appointment table shape was inconsistent:** seeded appointment rows contain an appointment ID, but the table defined only five columns. The field list now includes the ID.
+8. **Settings were not persisted:** clinic name, timezone, notification preference and default workspace are now stored locally. The saved default workspace is opened on the next visit.
+9. **Malformed local storage could break rendering:** stored records, events, theme and settings are normalized. Invalid record collections fall back to safe synthetic seed records.
+10. **CSV and download handling:** formula-like values preceded by control/whitespace characters are neutralized, and the generated object URL is revoked after the browser has had time to start the download.
+
+### Automated verification for the reviewed revision
+
+- **Browser regression suite: PASS** — [run #52327579537](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/52327579537).
+  - Main demo: patient, employee, inventory, equipment, supplier, procurement, arrival, invoice, tariff, ledger, analytics, role/access and governance workflows.
+  - Secure portal shell: login/bearer handling, patient directory/timeline, arrivals, clinical encounter draft/signature, appointments, handovers, tasks, workforce, pharmacy/FEFO/replenishment, Operations Assistant review queue and logout-on-reload.
+  - Expanded workspace: all 28 Clinic Administrator navigation destinations, patient create/edit and persistence, filtered-row edit, status filter, global module search, settings persistence, saved default workspace, malformed local-data recovery, theme, role navigation and mobile drawer.
+  - No captured browser runtime errors in the workspace test.
+- **Static repository validation: PASS** — [run #52327579450](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/52327579450).
+- **GitHub Pages build and deployment: PASS** — [run #52327577859](https://github.com/sivaprasath089/MediFlow-AI-Demo/actions/runs/52327577859).
+
+### Remaining product and release limitations
+
+- The expanded workspace is still a synthetic-data, browser-local frontend. Its role selector is not authentication or server-side authorization.
+- Several specialist workspaces still use shared generic CRUD/table behavior rather than complete domain-specific workflows.
+- The Operations Assistant in the public workspace is deterministic demo behavior, not a connected language model.
+- Analytics and dashboard values are illustrative, not live hospital metrics.
+- The secure portal smoke test uses a mocked API. The API base URL is intentionally unconfigured, so no real backend connectivity is claimed.
+- The private backend has separate automated tests, but it has not been deployed against a live PostgreSQL service or connected to this public frontend.
+- Chromium mobile viewport checks are not physical Android-device tests.
+- No independent penetration test, clinical safety validation, accessibility certification or regulatory assessment has been completed.
+
+**Release assessment:** the current frontend repository's static checks, browser regression suite and Pages deployment pass. This is a verified frontend prototype, not a production-ready hospital information system.
