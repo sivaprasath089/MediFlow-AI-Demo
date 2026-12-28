@@ -41,10 +41,23 @@ const assert = require("node:assert/strict");
     const collectionsText = await page.locator("#dashboardCollections").innerText();
     assert.match(collectionsText, /₹[0-9,]+/, "Command Center collections metric should render a demo currency total");
 
-    for (const view of ["overview","patients","journey","appointments","tasks","billing","arrival","employees","inventory","equipment","procurement","ledger","reviews"]) {
+    for (const view of ["overview","patients","journey","appointments","tasks","billing","arrival","employees","inventory","equipment","procurement","analytics","ledger","reviews"]) {
       await page.locator(`[data-view="${view}"]`).click();
       await assert.doesNotReject(() => page.locator(`#${view}.active`).waitFor({ state: "visible", timeout: 3000 }));
     }
+
+    // Hospital analytics must derive its snapshot from the demo records and export CSV.
+    await page.locator('[data-view="analytics"]').click();
+    await page.locator("#analytics.active").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#analyticsMetrics .metric").count(), 4, "analytics should render four headline metrics");
+    assert.equal(await page.locator("#analyticsAppointments .analytics-bar-row").count(), 3, "appointment status chart should show all three workflow states");
+    await page.locator("#analyticsBilling").getByText("Outstanding balance").waitFor({ state: "visible" });
+    assert.ok(await page.locator("#analyticsSignals .analytics-signal").count() >= 7, "analytics should surface operational review queues");
+    const [analyticsDownload] = await Promise.all([
+      page.waitForEvent("download"),
+      page.locator("#exportAnalytics").click()
+    ]);
+    assert.equal(analyticsDownload.suggestedFilename(), "mediflow-demo-analytics.csv", "analytics export should download a CSV snapshot");
 
     // Appointment status filters must work and restore the full list.
     await page.locator('[data-view="appointments"]').click();
@@ -404,6 +417,11 @@ const assert = require("node:assert/strict");
     assert.ok(await page.locator("#supplierRows tr").count() >= 3, "supplier workspace should render on mobile");
     await page.locator("#homeShortcut").click();
     await page.locator("#menu").tap();
+    await page.locator('[data-view="analytics"]').tap();
+    await page.locator("#analytics.active").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#analyticsMetrics .metric").count(), 4, "analytics metrics should render on mobile");
+    await page.locator("#homeShortcut").click();
+    await page.locator("#menu").tap();
     await page.locator('[data-view="equipment"]').tap();
     await page.locator("#equipment.active").waitFor({ state: "visible" });
     assert.equal(await page.locator("#equipmentRows tr").count(), 5, "equipment register should show five demo assets");
@@ -487,7 +505,7 @@ const assert = require("node:assert/strict");
       result: "passed",
       desktop_viewport: "1440x1000",
       mobile_viewport: "390x844",
-      verified: expected.map(x => x[2]).concat(["navigation","review submit","CSV export","empty-storage recovery","mobile horizontal overflow"]),
+      verified: expected.map(x => x[2]).concat(["navigation","review submit","CSV export","empty-storage recovery","mobile horizontal overflow","hospital analytics and CSV export"]),
       runtime_errors: errors
     }, null, 2));
   } finally {
