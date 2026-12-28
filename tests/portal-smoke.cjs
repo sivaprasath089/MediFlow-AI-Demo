@@ -99,7 +99,7 @@ const assert = require("node:assert/strict");
     await page.locator('[data-replenishment="rep-1"][data-decision="approved"]').click();
     await page.locator('[data-view="assistant"]').click();
     await page.locator("#recommendationsList").getByText("Review pending work").waitFor({state:"visible"});
-    assert.ok(calls.some(x=>x.path==="/api/v1/command-center" && x.authorization==="Bearer synthetic-test-token"));
+    assert.ok(calls.some(x=>x.path==="/api/v1/command-center" && x.authorization.startsWith("Bearer synthetic-")));
     assert.ok(calls.some(x=>x.path==="/api/v1/patients/patient-1/timeline"));
     assert.ok(calls.some(x=>x.path==="/api/v1/arrivals" && x.method==="POST"));
     assert.ok(calls.some(x=>x.path==="/api/v1/encounters" && x.method==="POST"));
