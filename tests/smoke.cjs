@@ -469,6 +469,19 @@ const assert = require("node:assert/strict");
     await page.locator('[data-view="procurement"]').click();
     await page.locator("#purchaseOrderRows").getByText("Received", { exact: true }).waitFor({ state: "visible" });
 
+    // Workforce task assignment must bind a directory employee, track workload and persist.
+    await page.locator('[data-view="employees"]').click();
+    page.once("dialog", dialog => dialog.accept("1"));
+    await page.locator('#employeeRows [data-assign-staff-task="EMP-004"]').click();
+    await page.locator('#employeeRows [data-open-assignments="EMP-004"]').getByText("1 active").waitFor({ state: "visible" });
+    await page.locator('[data-view="tasks"]').click();
+    await page.locator("#taskGrid article").filter({ hasText: "Meena Raj" }).first().waitFor({ state: "visible" });
+    const assignedTaskState = await page.evaluate(() => JSON.parse(localStorage.getItem("mediflow_demo_tasks_v1") || "[]"));
+    assert.ok(assignedTaskState.some(task => task.assignedEmployeeId === "EMP-004" && task.assignmentHistory?.length), "task assignment must retain employee ID and assignment history");
+    await page.reload({ waitUntil: "networkidle" });
+    await page.locator('[data-view="employees"]').click();
+    await page.locator('#employeeRows [data-open-assignments="EMP-004"]').getByText("1 active").waitFor({ state: "visible" });
+
     // Workforce attendance must record check-in and check-out transitions.
     await page.locator('[data-view="employees"]').click();
     await page.locator('#employeeRows [data-employee-id="EMP-001"][data-attendance="check-in"]').click();
