@@ -171,6 +171,7 @@ const assert = require("node:assert/strict");
       if (medicationAnswers.length === 0) page.off("dialog", medicationDialogHandler);
     };
     page.on("dialog", medicationDialogHandler);
+    await page.locator('[data-view="arrival"]').click();
     await page.locator("#recordCareEvent").click();
     assert.equal(medicationAnswers.length, 0, "all medication administration prompts should be completed");
     const medicationHistory = await page.evaluate(() => JSON.parse(localStorage.getItem("mediflow_demo_journey_v1") || "{}"));
