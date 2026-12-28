@@ -23,6 +23,8 @@ const assert = require("node:assert/strict");
       ["#employeeRows tr", 6, "employee records"],
       ["#stockRows tr", 6, "inventory records"],
       ["#equipmentRows tr", 5, "equipment records"],
+      ["#supplierRows tr", 3, "supplier records"],
+      ["#requisitionRows tr", 2, "purchase requisitions"],
       ["#arrivalRows tr", 2, "arrival records"],
       ["#invoiceRows tr", 2, "invoice records"],
       ["#tariffRows tr", 4, "tariff records"],
@@ -39,7 +41,7 @@ const assert = require("node:assert/strict");
     const collectionsText = await page.locator("#dashboardCollections").innerText();
     assert.match(collectionsText, /₹[0-9,]+/, "Command Center collections metric should render a demo currency total");
 
-    for (const view of ["overview","patients","journey","appointments","tasks","billing","arrival","employees","inventory","equipment","ledger","reviews"]) {
+    for (const view of ["overview","patients","journey","appointments","tasks","billing","arrival","employees","inventory","equipment","procurement","ledger","reviews"]) {
       await page.locator(`[data-view="${view}"]`).click();
       await assert.doesNotReject(() => page.locator(`#${view}.active`).waitFor({ state: "visible", timeout: 3000 }));
     }
@@ -294,6 +296,58 @@ const assert = require("node:assert/strict");
     const afterBlockedTransfer = await page.evaluate(() => stockItems.find(x => x.id === "STK-001").central);
     assert.equal(afterBlockedTransfer, openingCentral, "expired stock must not be transferred");
 
+    // Procurement requires human approvals and feeds received quantities into the existing batch ledger.
+    await page.locator('[data-view="procurement"]').click();
+    const requisitionAnswers = ["STK-004", "12", "Emergency", "QA replenishment", "High"];
+    const requisitionHandler = async dialog => { await dialog.accept(requisitionAnswers.shift() ?? ""); if (!requisitionAnswers.length) page.off("dialog", requisitionHandler); };
+    page.on("dialog", requisitionHandler);
+    await page.locator("#newRequisition").click();
+    assert.equal(requisitionAnswers.length, 0, "purchase requisition prompts should complete");
+    const qaReq = page.locator("#requisitionRows tr").filter({ hasText: "QA replenishment" });
+    await qaReq.getByText("Pending approval").waitFor({ state: "visible" });
+    const reqId = await qaReq.locator("td").first().innerText();
+    await qaReq.locator("[data-req-approve]").click();
+    await qaReq.getByText("Approved", { exact: true }).waitFor({ state: "visible" });
+    const approvedReq = page.locator("#requisitionRows tr").filter({ hasText: "QA replenishment" });
+    const supplierChoice = async dialog => { await dialog.accept("1"); page.off("dialog", supplierChoice); };
+    page.on("dialog", supplierChoice);
+    await approvedReq.locator("[data-create-po]").click();
+    const qaPo = page.locator("#purchaseOrderRows tr").filter({ hasText: "STK-004" }).filter({ hasText: "12" });
+    await qaPo.waitFor({ state: "visible" });
+    await qaPo.locator("[data-po-submit]").click();
+    await qaPo.getByText("Pending approval", { exact: true }).waitFor({ state: "visible" });
+    await qaPo.locator("[data-po-approve]").click();
+    await qaPo.getByText("Approved", { exact: true }).waitFor({ state: "visible" });
+    await qaPo.locator("[data-po-order]").click();
+    await qaPo.getByText("Ordered", { exact: true }).waitFor({ state: "visible" });
+    const beforePoStock = await page.evaluate(() => stockItems.find(x => x.id === "STK-004").central);
+    const receiveAnswers = ["5", "QA-IVC-PO-01", "2028-12", "Available"];
+    const receiveHandler = async dialog => { await dialog.accept(receiveAnswers.shift() ?? ""); if (!receiveAnswers.length) page.off("dialog", receiveHandler); };
+    page.on("dialog", receiveHandler);
+    await qaPo.locator("[data-po-receive]").click();
+    assert.equal(receiveAnswers.length, 0, "partial goods receipt prompts should complete");
+    await qaPo.getByText("Partially received", { exact: true }).waitFor({ state: "visible" });
+    const secondReceiveAnswers = ["7", "QA-IVC-PO-02", "2028-12", "Available"];
+    const secondReceiveHandler = async dialog => { await dialog.accept(secondReceiveAnswers.shift() ?? ""); if (!secondReceiveAnswers.length) page.off("dialog", secondReceiveHandler); };
+    page.on("dialog", secondReceiveHandler);
+    await qaPo.locator("[data-po-receive]").click();
+    assert.equal(secondReceiveAnswers.length, 0, "final goods receipt prompts should complete");
+    await qaPo.getByText("Received", { exact: true }).waitFor({ state: "visible" });
+    const poReceiptState = await page.evaluate(() => ({
+      central: stockItems.find(x => x.id === "STK-004").central,
+      lots: stockItems.find(x => x.id === "STK-004").lots,
+      orders: JSON.parse(localStorage.getItem("mediflow_demo_purchase_orders_v1") || "[]"),
+      movements: JSON.parse(localStorage.getItem("mediflow_demo_stock_movements_v1") || "[]")
+    }));
+    assert.equal(poReceiptState.central, beforePoStock + 12, "only received quantities should increase central inventory");
+    assert.ok(poReceiptState.lots.some(x => x.batch === "QA-IVC-PO-01"), "first receipt must retain its supplier batch ID");
+    assert.ok(poReceiptState.lots.some(x => x.batch === "QA-IVC-PO-02"), "second receipt must retain its supplier batch ID");
+    assert.equal(poReceiptState.orders.find(x => x.requisitionId === reqId.trim())?.status, "Received", "purchase order receipt status must persist");
+    assert.ok(poReceiptState.movements.some(x => x.batch === "QA-IVC-PO-01") && poReceiptState.movements.some(x => x.batch === "QA-IVC-PO-02"), "both receipts must appear in inventory movement history");
+    await page.reload({ waitUntil: "networkidle" });
+    await page.locator('[data-view="procurement"]').click();
+    await page.locator("#purchaseOrderRows").getByText("Received", { exact: true }).waitFor({ state: "visible" });
+
     // Workforce attendance must record check-in and check-out transitions.
     await page.locator('[data-view="employees"]').click();
     await page.locator('#employeeRows [data-employee-id="EMP-001"][data-attendance="check-in"]').click();
@@ -318,7 +372,8 @@ const assert = require("node:assert/strict");
     await page.evaluate(() => {
       ["mediflow_demo_patients_v1","mediflow_demo_invoices_v1","mediflow_demo_event_ledger_v1",
        "mediflow_demo_arrivals_v1","mediflow_demo_journey_v1","mediflow_demo_staff_v1",
-       "mediflow_demo_stock_v1","mediflow_demo_equipment_v1","mediflow_demo_maintenance_orders_v1","mediflow_demo_refills_v1"].forEach(key => localStorage.setItem(key, "[]"));
+       "mediflow_demo_stock_v1","mediflow_demo_equipment_v1","mediflow_demo_maintenance_orders_v1","mediflow_demo_refills_v1",
+       "mediflow_demo_suppliers_v1","mediflow_demo_requisitions_v1","mediflow_demo_purchase_orders_v1"].forEach(key => localStorage.setItem(key, "[]"));
     });
     await page.reload({ waitUntil: "networkidle" });
     page.once("dialog", dialog => dialog.accept());
@@ -342,6 +397,11 @@ const assert = require("node:assert/strict");
     await page.locator("#menu").tap();
     await page.locator('[data-view="inventory"]').tap();
     await page.locator("#inventory.active").waitFor({ state: "visible" });
+    await page.locator("#homeShortcut").click();
+    await page.locator("#menu").tap();
+    await page.locator('[data-view="procurement"]').tap();
+    await page.locator("#procurement.active").waitFor({ state: "visible" });
+    assert.ok(await page.locator("#supplierRows tr").count() >= 3, "supplier workspace should render on mobile");
     await page.locator("#homeShortcut").click();
     await page.locator("#menu").tap();
     await page.locator('[data-view="equipment"]').tap();
