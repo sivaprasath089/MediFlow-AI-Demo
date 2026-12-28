@@ -98,7 +98,11 @@ const assert = require("node:assert/strict");
     // Operations Assistant must answer from live demo records and respect the selected role.
     await page.locator('[data-view="overview"]').click();
     await page.locator("#question").fill("How many appointments are awaiting confirmation?");
+    const assistantWiring = await page.evaluate(() => ({ submitHandler: typeof document.querySelector("#ask")?.onsubmit, activeView: document.querySelector(".view.active")?.id, questionValue: document.querySelector("#question")?.value }));
+    assert.equal(assistantWiring.submitHandler, "function", "Operations Assistant form handler must be initialized; "+JSON.stringify(assistantWiring)+" Runtime diagnostics: "+errors.join(" | "));
     await page.locator("#ask button[type='submit']").click();
+    await page.waitForTimeout(250);
+    assert.equal(await page.locator("#assistantResult").evaluate(el => el.hidden), false, "Assistant answer panel should be revealed after submit. Runtime diagnostics: "+errors.join(" | "));
     await page.locator("#assistantResult").waitFor({ state: "visible" });
     assert.match(await page.locator("#assistantResultText").innerText(), /appointments in the current fictional schedule/);
     assert.match(await page.locator("#assistantEvidence").innerText(), /Appointments workspace/);
