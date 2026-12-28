@@ -16,7 +16,7 @@ const assert = require("node:assert/strict");
       const method = request.method(), body = request.postDataJSON?.() || {};
       calls.push({path, method, body, authorization: request.headers().authorization || ""});
       let data = {};
-      if (path === "/auth/login") data = {access_token:"synthetic-test-token",token_type:"bearer",expires_in:1800,user:{staff_id:"staff-1",display_name:"Test Admin",role:"Clinic_Admin",clinic_id:"clinic-1"}};
+      if (path === "/auth/login") { const nurse=body.email==="nurse@example.test"; data = {access_token:nurse?"synthetic-nurse-token":"synthetic-test-token",token_type:"bearer",expires_in:1800,user:{staff_id:nurse?"nurse-1":"staff-1",display_name:nurse?"Test Nurse":"Test Admin",role:nurse?"Nurse":"Clinic_Admin",clinic_id:"clinic-1"}}; }
       else if (path === "/api/v1/command-center") data = {role:"Clinic_Admin",generated_at:"2026-12-28T10:00:00Z",source_coverage:{patient_flow:true},patient_flow:{appointments_today:4,arrivals_today:2,open_tasks:3,pending_handovers:1},workforce:{active_staff:8,scheduled_shifts:5},human_review_required:true};
       else if (path === "/api/v1/patients" && method === "GET") data = [{id:"patient-1",patient_number:"SYN-001",full_name:"Synthetic Patient",status:"active"}];
       else if (path === "/api/v1/patients" && method === "POST") data = {id:"patient-2",patient_number:body.patient_number,full_name:body.full_name,status:"active"};
@@ -108,6 +108,14 @@ const assert = require("node:assert/strict");
     await page.reload({waitUntil:"networkidle"});
     await page.locator("#loginPanel").waitFor({state:"visible"});
     assert.equal(await page.evaluate(()=>sessionStorage.length+localStorage.length),0,"auth token must not be persisted in browser storage");
-    console.log(JSON.stringify({result:"passed",verified:["login and bearer auth","role-derived Command Center","patient directory and timeline","patient arrival","clinical encounter draft and signature","appointments","handover acknowledgement","task completion","workforce","pharmacy catalogue, batch receipt, FEFO issue, quarantine and replenishment approval","Operations Assistant review queue","memory-only token and logout on reload"]},null,2));
+    await page.locator('[name="email"]').fill("nurse@example.test");
+    await page.locator('[name="password"]').fill("Synthetic-test-password");
+    await page.locator("#loginForm button").click();
+    await page.locator("#appPanel").waitFor({state:"visible"});
+    assert.equal(await page.locator("#patientForm").evaluate(x=>x.hidden),true,"nurse cannot register a patient");
+    assert.equal(await page.locator("#encounterForm").evaluate(x=>x.hidden),true,"nurse cannot author clinical encounter");
+    assert.equal(await page.locator("#pharmacyActions").evaluate(x=>x.hidden),true,"nurse cannot mutate pharmacy stock");
+    assert.equal(await page.locator('[data-view="handovers"]').evaluate(x=>x.hidden),false,"nurse can access care handovers");
+    console.log(JSON.stringify({result:"passed",verified:["login and bearer auth","role-derived Command Center","patient directory and timeline","patient arrival","clinical encounter draft and signature","appointments","handover acknowledgement","task completion","workforce","pharmacy catalogue, batch receipt, FEFO issue, quarantine and replenishment approval","Operations Assistant review queue","role-specific form and navigation gating","memory-only token and logout on reload"]},null,2));
   } finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exit(1);});

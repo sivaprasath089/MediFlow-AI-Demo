@@ -21,6 +21,20 @@ function showAuth(){
 }
 function showApp(){
  $('#setupNotice').hidden=true;$('#loginPanel').hidden=true;$('#appPanel').hidden=false;$('#logout').hidden=false;
+ const role=user.role, clinical=['Clinic_Admin','Doctor','Nurse'], front=['Clinic_Admin','Reception'];
+ const pharmacy=['Clinic_Admin','Pharmacy','Store_Officer'], assistant=['Clinic_Admin','HR','Store_Officer','Pharmacy','Reception'];
+ $('#patientForm').hidden=!['Clinic_Admin','Reception'].includes(role);
+ $('#arrivalWorkspace').hidden=!['Clinic_Admin','Doctor','Nurse','Reception'].includes(role);
+ $('#encounterForm').hidden=!['Clinic_Admin','Doctor'].includes(role);
+ $('#appointmentForm').hidden=!['Clinic_Admin','Doctor','Reception'].includes(role);
+ $('#handoverForm').hidden=!clinical.includes(role);
+ $('#taskForm').hidden=!(clinical.includes(role)||front.includes(role));
+ $('#shiftForm').hidden=!['Clinic_Admin','HR'].includes(role);
+ $('#pharmacyActions').hidden=!pharmacy.includes(role);
+ $('#medicationForm').hidden=!pharmacy.includes(role);
+ $('#generateInsights').hidden=!assistant.includes(role);
+ const allowed={overview:true,patients:['Clinic_Admin','Doctor','Nurse','Reception','Billing'].includes(role),appointments:['Clinic_Admin','Doctor','Nurse','Reception'].includes(role),handovers:clinical.includes(role),tasks:clinical.includes(role)||front.includes(role),workforce:['Clinic_Admin','HR','Doctor','Nurse'].includes(role),pharmacy:pharmacy.includes(role)||['Doctor','Nurse'].includes(role),assistant:assistant.includes(role)};
+ document.querySelectorAll('.navitem').forEach(item=>{item.hidden=!allowed[item.dataset.view]});
  $('#sessionLabel').textContent=user.display_name+' · '+user.role;$('#welcomeSub').textContent=user.display_name+' · '+user.role+' · Permissions enforced by server';
 }
 function formObject(form){
