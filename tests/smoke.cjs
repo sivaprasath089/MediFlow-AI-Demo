@@ -68,7 +68,7 @@ const assert = require("node:assert/strict");
     await page.locator("#overview.active").waitFor({ state: "visible" });
     assert.equal(await page.locator('[data-view="billing"]').isVisible(), false, "doctor role must not see billing navigation");
     assert.equal(await page.locator('[data-view="patients"]').isVisible(), true, "doctor role should see patient workspace");
-    await page.locator('[data-view="billing"]').evaluate(button => button.click());
+    await page.evaluate(() => { history.pushState({ mediflow: true, view: "billing" }, "", "#billing"); window.dispatchEvent(new PopStateEvent("popstate", { state: { mediflow: true, view: "billing" } })); });
     await page.locator("#overview.active").waitFor({ state: "visible" });
     assert.match(await page.locator("#toasts").innerText(), /Access denied/, "restricted workspace navigation should be blocked");
     await page.locator("#demoRole").selectOption("finance");
