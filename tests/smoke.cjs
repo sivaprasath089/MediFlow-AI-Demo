@@ -463,7 +463,6 @@ const assert = require("node:assert/strict");
     assert.equal(await page.locator('[data-view="billing"]').isVisible(), false, "mobile nurse role must hide billing navigation");
     assert.equal(await page.locator('[data-view="journey"]').isVisible(), true, "mobile nurse role should retain patient journey navigation");
     await page.locator("#demoRole").selectOption("admin");
-    await page.locator("#menu").tap();
     await page.locator('[data-view="equipment"]').tap();
     await page.locator("#equipment.active").waitFor({ state: "visible" });
     assert.equal(await page.locator("#equipmentRows tr").count(), 5, "equipment register should show five demo assets");
