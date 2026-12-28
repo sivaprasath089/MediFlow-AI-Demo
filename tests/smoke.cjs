@@ -305,7 +305,7 @@ const assert = require("node:assert/strict");
     assert.equal(requisitionAnswers.length, 0, "purchase requisition prompts should complete");
     const qaReq = page.locator("#requisitionRows tr").filter({ hasText: "QA replenishment" });
     await qaReq.getByText("Pending approval").waitFor({ state: "visible" });
-    const reqId = await qaReq.locator("td").first().innerText();
+    const reqId = await qaReq.locator("td").first().locator("b").innerText();
     await qaReq.locator("[data-req-approve]").click();
     await qaReq.getByText("Approved", { exact: true }).waitFor({ state: "visible" });
     const approvedReq = page.locator("#requisitionRows tr").filter({ hasText: "QA replenishment" });
