@@ -7,6 +7,7 @@ const assert = require("node:assert/strict");
     const context = await browser.newContext({ viewport: { width: 1365, height: 900 } });
     const page = await context.newPage();
     const calls = [];
+    let activeRole = "Clinic_Admin", newOrderStatus = null;
     await page.route("**/config.js", route => route.fulfill({
       status: 200, contentType: "application/javascript",
       body: 'window.MEDIFLOW_CONFIG = Object.freeze({apiBaseUrl:"https://api.test"});'
@@ -16,13 +17,13 @@ const assert = require("node:assert/strict");
       const method = request.method(), body = request.postDataJSON?.() || {};
       calls.push({path, method, body, authorization: request.headers().authorization || ""});
       let data = {};
-      if (path === "/auth/login") { const nurse=body.email==="nurse@example.test"; data = {access_token:nurse?"synthetic-nurse-token":"synthetic-test-token",token_type:"bearer",expires_in:1800,user:{staff_id:nurse?"nurse-1":"staff-1",display_name:nurse?"Test Nurse":"Test Admin",role:nurse?"Nurse":"Clinic_Admin",clinic_id:"clinic-1"}}; }
+      if (path === "/auth/login") { activeRole=body.email==="nurse@example.test"?"Nurse":body.email==="doctor@example.test"?"Doctor":"Clinic_Admin"; const staffId=activeRole==="Nurse"?"nurse-1":activeRole==="Doctor"?"doctor-1":"staff-1"; data = {access_token:"synthetic-"+activeRole.toLowerCase()+"-token",token_type:"bearer",expires_in:1800,user:{staff_id:staffId,display_name:"Test "+activeRole,role:activeRole,clinic_id:"clinic-1"}}; }
       else if (path === "/api/v1/command-center") data = {role:"Clinic_Admin",generated_at:"2026-12-28T10:00:00Z",source_coverage:{patient_flow:true},patient_flow:{appointments_today:4,arrivals_today:2,open_tasks:3,pending_handovers:1},workforce:{active_staff:8,scheduled_shifts:5},human_review_required:true};
       else if (path === "/api/v1/patients" && method === "GET") data = [{id:"patient-1",patient_number:"SYN-001",full_name:"Synthetic Patient",status:"active"}];
       else if (path === "/api/v1/patients" && method === "POST") data = {id:"patient-2",patient_number:body.patient_number,full_name:body.full_name,status:"active"};
       else if (path === "/api/v1/patients/patient-1/timeline") data = {patient_id:"patient-1",patient_number:"SYN-001",events:[{type:"registration",label:"Patient registered",at:"2026-12-28T08:00:00Z",status:"active"},{type:"arrival",label:"Patient arrival recorded",at:"2026-12-28T09:00:00Z",status:"arrived"}]};
       else if (path === "/api/v1/arrivals" && method === "GET") data = [{id:"arrival-1",patient_id:"patient-1",arrival_reason:"Scheduled consultation",status:"arrived",arrived_at:"2026-12-28T09:00:00Z"}];
-      else if (path === "/api/v1/encounters" && method === "GET") data = [{id:"enc-1",patient_id:"patient-1",author_staff_id:"staff-1",note:"Synthetic clinical note",assessment:"Synthetic assessment",plan:"Synthetic plan",status:"draft"},{id:"enc-doctor",patient_id:"patient-1",author_staff_id:"doctor-1",signed_by:"doctor-1",note:"Signed doctor encounter",assessment:"",plan:"",status:"signed"}];
+      else if (path === "/api/v1/encounters" && method === "GET") data = activeRole==="Doctor"?[{id:"enc-doctor",patient_id:"patient-1",author_staff_id:"doctor-1",signed_by:"doctor-1",note:"Signed doctor encounter",assessment:"",plan:"",status:"signed"}]:[{id:"enc-1",patient_id:"patient-1",author_staff_id:"staff-1",note:"Synthetic clinical note",assessment:"Synthetic assessment",plan:"Synthetic plan",status:"draft"}];
       else if (path === "/api/v1/encounters" && method === "POST") data = {id:"enc-2",patient_id:body.patient_id,author_staff_id:"staff-1",note:body.note,assessment:body.assessment,plan:body.plan,status:"draft"};
       else if (path === "/api/v1/appointments" && method === "GET") data = [{id:"appt-1",patient_id:"patient-1",department:"General",doctor_subject:"local:doctor@example.test",visit_type:"consultation",start_at:"2026-12-29T08:00:00Z",status:"booked"}];
       else if (path === "/api/v1/handovers") data = [{id:"handover-1",patient_id:"patient-1",from_staff_id:"staff-2",to_staff_id:"staff-1",summary:"Synthetic handover",pending_responsibilities:"Review the follow-up",status:"pending"}];
@@ -32,12 +33,12 @@ const assert = require("node:assert/strict");
       else if (path === "/api/v1/pharmacy/items") data = [{id:"med-1",item_code:"MED-1",name:"Synthetic saline",unit:"bottle",available_quantity:10,reorder_level:2,low_stock:false}];
       else if (path === "/api/v1/pharmacy/items/med-1/batches") data = [{id:"batch-1",item_id:"med-1",batch_number:"SYN-BATCH",expiry_date:"2027-12-31T23:59:59Z",quantity_received:10,quantity_available:10,status:"available"}];
       else if (path === "/api/v1/pharmacy/replenishments") data = [{id:"rep-1",item_id:"med-1",item_name:"Synthetic saline",item_code:"MED-1",requested_quantity:20,reason:"Below reorder level",status:"pending",requested_by:"staff-2"}];
-      else if (path === "/api/v1/medication-orders" && method === "GET") data = [{id:"medorder-1",patient_id:"patient-1",encounter_id:"enc-1",item_id:"med-1",prescribed_by:"doctor-1",dose:"1 tablet",route:"oral",frequency:"once daily",duration:"3 days",quantity_prescribed:3,quantity_dispensed:0,quantity_remaining:3,status:"signed"}];
-      else if (path === "/api/v1/medication-orders" && method === "POST") data = {id:"medorder-new",patient_id:body.patient_id,encounter_id:body.encounter_id,item_id:body.item_id,prescribed_by:"doctor-1",dose:body.dose,route:body.route,frequency:body.frequency,duration:body.duration,quantity_prescribed:body.quantity_prescribed,status:"draft"};
+      else if (path === "/api/v1/medication-orders" && method === "GET") { data = activeRole==="Doctor"?[]:[{id:"medorder-1",patient_id:"patient-1",encounter_id:"enc-1",item_id:"med-1",prescribed_by:"doctor-1",dose:"1 tablet",route:"oral",frequency:"once daily",duration:"3 days",quantity_prescribed:3,quantity_dispensed:0,quantity_remaining:3,status:"signed"}]; if(newOrderStatus) data.push({id:"medorder-new",patient_id:"patient-1",encounter_id:"enc-doctor",item_id:"med-1",prescribed_by:"doctor-1",dose:"1 tablet",route:"oral",frequency:"twice daily",duration:"5 days",quantity_prescribed:10,quantity_dispensed:0,quantity_remaining:10,status:newOrderStatus}); }
+      else if (path === "/api/v1/medication-orders" && method === "POST") { newOrderStatus="draft"; data = {id:"medorder-new",patient_id:body.patient_id,encounter_id:body.encounter_id,item_id:body.item_id,prescribed_by:"doctor-1",dose:body.dose,route:body.route,frequency:body.frequency,duration:body.duration,quantity_prescribed:body.quantity_prescribed,status:"draft"}; }
       else if (path === "/api/v1/operations-assistant/recommendations") data = [{id:"rec-1",title:"Review pending work",explanation:"Synthetic review item",proposed_action:"Review task owner",status:"pending_review"}];
       else if (path === "/api/v1/operations-assistant/insights") data = {count:1,created:[]};
       else if (path === "/api/v1/medication-orders/medorder-1/sign") data = {id:"medorder-1",status:"signed"};
-      else if (path === "/api/v1/medication-orders/medorder-new/sign") data = {id:"medorder-new",status:"signed"};
+      else if (path === "/api/v1/medication-orders/medorder-new/sign") { newOrderStatus="signed"; data = {id:"medorder-new",status:"signed"}; }
       else data = {id:"created-1",status:"accepted",executed:false};
       await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(data)});
     });
@@ -88,10 +89,6 @@ const assert = require("node:assert/strict");
     await page.locator('#batchForm [name="expiry_date"]').fill("2027-12-31");
     await page.locator('#batchForm [name="quantity"]').fill("12");
     await page.locator('#batchForm button').click();
-    await page.locator('#issueForm [name="item_id"]').fill("med-1");
-    await page.locator('#issueForm [name="quantity"]').fill("2");
-    await page.locator('#issueForm [name="reference"]').fill("Synthetic stock issue");
-    await page.locator('#issueForm button').click();
     await page.locator('#replenishmentForm [name="item_id"]').fill("med-1");
     await page.locator('#replenishmentForm [name="quantity"]').fill("15");
     await page.locator('#replenishmentForm [name="reason"]').fill("Synthetic reorder request");
@@ -114,8 +111,6 @@ const assert = require("node:assert/strict");
     assert.ok(calls.some(x=>x.path==="/api/v1/pharmacy/replenishments" && x.method==="POST"));
     assert.ok(calls.some(x=>x.path==="/api/v1/pharmacy/batches/batch-1/restrict" && x.method==="POST"));
     assert.ok(calls.some(x=>x.path==="/api/v1/pharmacy/replenishments/rep-1/decision" && x.method==="POST"));
-    assert.ok(calls.some(x=>x.path==="/api/v1/medication-orders" && x.method==="POST"));
-    assert.ok(calls.some(x=>x.path==="/api/v1/medication-orders/medorder-new/sign" && x.method==="POST"));
     assert.ok(calls.some(x=>x.path==="/api/v1/pharmacy/items/med-1/issue" && x.method==="POST" && x.body.medication_order_id==="medorder-1"));
     await page.reload({waitUntil:"networkidle"});
     await page.locator("#loginPanel").waitFor({state:"visible"});
@@ -137,6 +132,10 @@ const assert = require("node:assert/strict");
     await page.locator('#medicationOrderForm button').click();
     await page.locator('[data-medorder-sign="medorder-new"]').waitFor({state:"visible"});
     await page.locator('[data-medorder-sign="medorder-new"]').click();
+    assert.ok(calls.some(x=>x.path==="/api/v1/medication-orders" && x.method==="POST"));
+    assert.ok(calls.some(x=>x.path==="/api/v1/medication-orders/medorder-new/sign" && x.method==="POST"));
+    await page.reload({waitUntil:"networkidle"});
+    await page.locator("#loginPanel").waitFor({state:"visible"});
     await page.locator('[name="email"]').fill("nurse@example.test");
     await page.locator('[name="password"]').fill("Synthetic-test-password");
     await page.locator("#loginForm button").click();
