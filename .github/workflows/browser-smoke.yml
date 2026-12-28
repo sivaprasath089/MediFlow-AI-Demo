@@ -32,4 +32,6 @@ jobs:
           cat /tmp/mediflow-http.log
           exit 1
       - name: Run browser smoke tests
-        run: node tests/smoke.cjs
+        run: |
+          node tests/smoke.cjs
+          node tests/portal-smoke.cjs
