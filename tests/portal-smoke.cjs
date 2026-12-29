@@ -31,7 +31,7 @@ const assert = require("node:assert/strict");
       else if (path === "/api/v1/handovers") data = [{id:"handover-1",patient_id:"patient-1",from_staff_id:"staff-2",to_staff_id:"staff-1",summary:"Synthetic handover",pending_responsibilities:"Review the follow-up",status:"pending"}];
       else if (path === "/api/v1/tasks") data = [{id:"task-1",title:"Synthetic follow-up",owner_staff_id:"staff-1",status:"open",due_at:"2026-12-29T08:00:00Z"}];
       else if (path === "/api/v1/workforce/staff") data = [{id:"staff-1",display_name:"Test Admin",role:"Clinic_Admin",department:"Administration"}];
-      else if (path === "/api/v1/workforce/shifts") data = [{id:"shift-1",staff_id:"staff-1",department:"Administration",starts_at:"2026-12-29T08:00:00Z",ends_at:"2026-12-29T16:00:00Z",status:"scheduled"}];
+      else if (path === "/api/v1/workforce/shifts" && method === "GET") data = [{id:"shift-1",staff_id:"staff-1",department:"Administration",starts_at:"2026-12-29T08:00:00Z",ends_at:"2026-12-29T16:00:00Z",status:"scheduled"}];
       else if (path === "/api/v1/workforce/attendance") data = [{id:"attendance-1",staff_id:"staff-1",shift_id:"shift-1",event_type:"check_in",occurred_at:"2026-12-29T08:05:00Z",note:"Synthetic check-in"}];
       else if (path === "/api/v1/workforce/shifts" && method === "POST") data = {id:"shift-new",status:"scheduled"};
       else if (path === "/api/v1/workforce/shifts/shift-1/cancel" && method === "POST") data = {id:"shift-1",status:"cancelled"};
