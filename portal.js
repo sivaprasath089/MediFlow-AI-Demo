@@ -84,9 +84,13 @@ async function loadTasks(){
  const rows=await api('/api/v1/tasks');$('#tasksList').innerHTML=rows.map(t=>record(t.title,(t.description||'')+' · Owner: '+t.owner_staff_id+' · Due: '+date(t.due_at),t.status,t.status==='open'&&(user.role==='Clinic_Admin'||t.owner_staff_id===window.__mediflowStaffId)?'<button class="button secondary" data-task="'+esc(t.id)+'">Complete</button>':'' )).join('')||empty('No tasks visible to this account.');
 }
 async function loadWorkforce(){
- const [staff,shifts]=await Promise.all([api('/api/v1/workforce/staff'),api('/api/v1/workforce/shifts')]);
- $('#staffList').innerHTML='<h3>Active staff</h3>'+staff.map(s=>record(s.display_name,s.role+' · '+s.department,'')).join('');
- $('#shiftsList').innerHTML='<h3>Scheduled shifts</h3>'+shifts.map(s=>record(s.department+' · '+s.staff_id,date(s.starts_at)+' – '+date(s.ends_at),s.status)).join('')||empty('No shifts visible.');
+ const [staff,shifts,attendance]=await Promise.all([api('/api/v1/workforce/staff'),api('/api/v1/workforce/shifts'),api('/api/v1/workforce/attendance')]);
+ const names=new Map(staff.map(s=>[s.id,s.display_name]));
+ const selector=$('#shiftStaff');
+ if(selector){const selected=selector.value;selector.innerHTML='<option value="">Select staff member</option>'+staff.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.display_name)+' · '+esc(s.role)+' · '+esc(s.department)+'</option>').join('');if(staff.some(s=>s.id===selected))selector.value=selected;}
+ $('#staffList').innerHTML='<h3>Visible staff directory</h3>'+staff.map(s=>record(s.display_name,s.role+' · '+s.department,'')).join('')||empty('No staff records are visible to this role.');
+ $('#shiftsList').innerHTML='<h3>Shift schedule</h3>'+shifts.map(s=>record(names.get(s.staff_id)||s.staff_id,s.department+' · '+date(s.starts_at)+' – '+date(s.ends_at),s.status,['Clinic_Admin','HR'].includes(user.role)&&s.status==='scheduled'?'<button class="button secondary" data-cancel-shift="'+esc(s.id)+'">Cancel shift</button>':'' )).join('')||empty('No shifts visible.');
+ $('#attendanceList').innerHTML='<h3>Attendance history</h3>'+attendance.map(a=>record(names.get(a.staff_id)||a.staff_id,a.event_type.replaceAll('_',' ')+' · '+date(a.occurred_at)+(a.note?' · '+a.note:''),a.event_type)).join('')||empty('No attendance events visible.');
 }
 async function loadPharmacy(){
  const rows=await api('/api/v1/pharmacy/items');$('#medicationsList').innerHTML=rows.map(m=>record(m.name+' · '+m.item_code,'ID: '+m.id+' · Available: '+m.available_quantity+' '+m.unit+' · Reorder level: '+m.reorder_level,m.low_stock?'low_stock':'')).join('')||empty('No catalogue items visible to this role.');
@@ -125,6 +129,7 @@ $('#appointmentForm').onsubmit=async e=>{e.preventDefault();try{await submitForm
 $('#handoverForm').onsubmit=async e=>{e.preventDefault();try{await submitForm(e.currentTarget,'/api/v1/handovers');await loadHandovers()}catch(x){toast(x.message)}};
 $('#taskForm').onsubmit=async e=>{e.preventDefault();try{await submitForm(e.currentTarget,'/api/v1/tasks',b=>{if(b.due_at)b.due_at=when(b.due_at);else delete b.due_at;if(!b.patient_id)delete b.patient_id;if(!b.description)delete b.description});await loadTasks()}catch(x){toast(x.message)}};
 $('#shiftForm').onsubmit=async e=>{e.preventDefault();try{await submitForm(e.currentTarget,'/api/v1/workforce/shifts',b=>{b.starts_at=when(b.starts_at);b.ends_at=when(b.ends_at)});await loadWorkforce()}catch(x){toast(x.message)}};
+$('#shiftStaff').addEventListener('change',()=>{const option=$('#shiftStaff').selectedOptions[0];const department=option?.textContent.split(' · ').slice(-1)[0]||'';$('#shiftDepartment').value=department});
 $('#checkIn').onclick=()=>attendance('check_in');$('#checkOut').onclick=()=>attendance('check_out');
 async function attendance(type){try{await api('/api/v1/workforce/attendance',{method:'POST',body:JSON.stringify({event_type:type,occurred_at:new Date().toISOString(),note:'Recorded through MediFlow secure portal'})});toast('Attendance recorded.');await loadWorkforce()}catch(e){toast(e.message)}}
 $('#medicationForm').onsubmit=async e=>{e.preventDefault();try{const b=formObject(e.currentTarget);b.reorder_level=Number(b.reorder_level);await submitForm(e.currentTarget,'/api/v1/pharmacy/items',x=>x.reorder_level=Number(x.reorder_level));await loadPharmacy()}catch(x){toast(x.message)}};
@@ -136,6 +141,7 @@ $('#replenishmentForm').onsubmit=async e=>{e.preventDefault();try{const b=formOb
 $('#generateInsights').onclick=async()=>{try{const d=await api('/api/v1/operations-assistant/insights',{method:'POST'});toast(d.count+' new review finding(s) created.');await loadRecommendations()}catch(e){toast(e.message)}};
 document.addEventListener('click',async e=>{
  const timeline=e.target.closest('[data-timeline]');if(timeline){try{await loadTimeline(timeline.dataset.timeline)}catch(x){toast(x.message)}}
+ const cancelShift=e.target.closest('[data-cancel-shift]');if(cancelShift){if(!confirm('Cancel this scheduled shift? This cannot be undone.'))return;try{await api('/api/v1/workforce/shifts/'+encodeURIComponent(cancelShift.dataset.cancelShift)+'/cancel',{method:'POST'});toast('Shift cancelled and audited.');await loadWorkforce()}catch(x){toast(x.message)}}
  const handover=e.target.closest('[data-handover]');if(handover){const note=prompt('Add a short acknowledgement note:');if(!note)return;try{await api('/api/v1/handovers/'+encodeURIComponent(handover.dataset.handover)+'/decision',{method:'POST',body:JSON.stringify({decision:'accepted',note})});toast('Handover acknowledged.');await loadHandovers()}catch(x){toast(x.message)}}
  const task=e.target.closest('[data-task]');if(task){const note=prompt('Completion note:');if(!note)return;try{await api('/api/v1/tasks/'+encodeURIComponent(task.dataset.task)+'/complete',{method:'POST',body:JSON.stringify({completion_note:note})});toast('Task completed.');await loadTasks()}catch(x){toast(x.message)}}
  const medsign=e.target.closest('[data-medorder-sign]');if(medsign){if(!confirm('Sign this medication order? Pharmacy dispensing will be limited to this signed quantity and item.'))return;try{await api('/api/v1/medication-orders/'+encodeURIComponent(medsign.dataset.medorderSign)+'/sign',{method:'POST',body:'{}'});toast('Medication order signed.');await loadPatients()}catch(x){toast(x.message)}}
